@@ -1164,16 +1164,6 @@ function renderAdminBibles() {
             
             // Insertar el tag dentro del meta (o al lado del título)
             meta.appendChild(canonTag);
-
-            if (b.isRemote) {
-                const remoteTag = document.createElement('span');
-                remoteTag.className = 'monitor-type-badge';
-                remoteTag.style.background = 'rgba(100, 116, 139, 0.15)';
-                remoteTag.style.color = 'var(--text-muted)';
-                remoteTag.style.marginLeft = '8px';
-                remoteTag.textContent = setLang('str392'); // "Disponible en línea"
-                meta.appendChild(remoteTag);
-            }
         }
 
         body.appendChild(title);
@@ -1192,18 +1182,27 @@ function renderAdminBibles() {
         const actions = document.createElement('div');
         actions.style.cssText = 'display:flex; align-items:center; gap:8px; flex-shrink:0;';
 
-        if (!isDefault) {
-            const makeDefaultBtn = document.createElement('div');
-            makeDefaultBtn.className = 'code-btn code-btn-primary chorus-card-add';
-            makeDefaultBtn.innerHTML = '<span data-i18n="str304">Hacer predeterminada</span>';
-            makeDefaultBtn.onclick = (e) => {
+        if (b.isRemote) {
+            const downloadBtn = document.createElement('div');
+            downloadBtn.className = 'code-btn code-btn-primary chorus-card-add';
+            downloadBtn.innerHTML = '<span data-i18n="str388">Descargar</span>'; // ajusta clave i18n si usas otra
+            downloadBtn.onclick = async (e) => {
                 e.stopPropagation();
-                setDefaultBible(b.bible);
+                await downloadBibleFromCatalog(b);
             };
-            actions.appendChild(makeDefaultBtn);
-        }
+            actions.appendChild(downloadBtn);
+        } else {
+            if (!isDefault) {
+                const makeDefaultBtn = document.createElement('div');
+                makeDefaultBtn.className = 'code-btn code-btn-primary chorus-card-add';
+                makeDefaultBtn.innerHTML = '<span data-i18n="str304">Hacer predeterminada</span>';
+                makeDefaultBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    setDefaultBible(b.bible);
+                };
+                actions.appendChild(makeDefaultBtn);
+            }
 
-        if (!b.isRemote) {
             const removeBtn = document.createElement('div');
             removeBtn.className = 'code-btn code-btn-danger chorus-card-add';
             removeBtn.innerHTML = '<span data-i18n="str4">Quitar</span>';
@@ -1292,6 +1291,30 @@ async function setDefaultBible(bibleName) {
     // Refrescar el buscador de biblias si está abierto
     if (typeof initBiblePicker === 'function') {
         initBiblePicker();
+    }
+}
+
+async function downloadBibleFromCatalog(bible) {
+    if (!bible || !bible.isRemote) return;
+    try {
+        await window.RemoteCatalog.downloadAndSave({
+            url: bible.downloadUrl,
+            destDir: 'json',
+            fileName: bible.filename,
+            displayLabel: bible.bible
+        });
+
+        bible.isRemote = false;
+        delete bible.downloadUrl;
+
+        const loaded = await loadBibleFromDisk(bible.filename);
+        if (loaded) {
+            bible.books = loaded.books;
+        }
+
+        renderAdminBibles();
+    } catch (err) {
+        customAlert(`${setLang('str387')} ${err.message}`);
     }
 }
 
