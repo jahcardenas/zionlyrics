@@ -1,0 +1,45 @@
+        <!-- 13. Menu Global -->
+        <div class="dropdown-menu" id="app-menu">
+            <div class="dd-item" data-callback-function="closeAllDropdowns" data-function="toggleTheme">
+                <i data-lucide="sun"></i>
+                <span data-i18n="str90">Tema</span>
+            </div>
+            <div class="dd-item" data-callback-function="closeAllDropdowns" data-function="toggleLayoutEditMode">
+                <i data-lucide="move"></i>
+                <span data-i18n="str355">Reorganizar Layout</span>
+            </div>
+            <div class="dd-item" data-callback-function="closeAllDropdowns" data-function="checkForUpdates">
+                <i data-lucide="cloud-download"></i>
+                <span data-i18n="str91">Checar actualizaciones</span>
+            </div>
+            <div class="dd-sep"></div>
+            <div class="dd-item"
+                 data-function="openModal"
+                 data-function-arg1="opciones-modal">
+                <i data-lucide="sliders-vertical"></i>
+                <span data-i18n="str39">Opciones</span>
+            </div>
+            <div class="dd-item"
+                 data-callback-function="closeAllDropdowns"
+                 data-function="openModal"
+                 data-function-arg1="acerca-de-modal">
+                <i data-lucide="info"></i>
+                <span data-i18n="str92">Acerca de ZionLyrics</span>
+            </div>
+            <div class="dd-sep"></div>
+            <div class="dd-item" data-function="requestQuit" data-function-arg1="true">
+                <i data-lucide="refresh-cw"></i>
+                <span data-i18n="str93">Recargar aplicación</span>
+            </div>
+            <div class="dd-item"
+                 data-callback-function="closeAllDropdowns"
+                 data-function="window.electronAPI.openDevTools">
+                <i data-lucide="chevrons-left-right-ellipsis"></i>
+                <span data-i18n="str94">DevTools</span>
+            </div>
+            <div class="dd-sep"></div>
+            <div class="dd-item dd-danger" data-function="requestQuit">
+                <i data-lucide="log-out"></i>
+                <span data-i18n="str95">Salir</span>
+            </div>
+        </div>

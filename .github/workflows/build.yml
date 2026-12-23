@@ -1,0 +1,91 @@
+name: Build ZionLyrics
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            script: dist:mac
+            artifact_name: zionlyrics-macos
+          - os: windows-latest
+            script: dist:win
+            artifact_name: zionlyrics-windows
+          - os: ubuntu-latest
+            script: dist:linux
+            artifact_name: zionlyrics-linux
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || sudo apt-get install -y libasound2
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Keep only Spanish and English JSONs for packaging
+        shell: bash
+        run: |
+          # Limpiar Biblias (dejar solo RVR y KJV)
+          if [ -d "json" ]; then
+            find json -maxdepth 1 -type f -name "*.json" \
+              ! -name "chorus.json" \
+              ! -iname "*RVR*" \
+              ! -iname "*KJV*" \
+              -delete
+          fi
+          
+          # Limpiar Idiomas (dejar solo es.json y en.json)
+          if [ -d "lang" ]; then
+            find lang -maxdepth 1 -type f -name "*.json" \
+              ! -name "es.json" \
+              ! -name "en.json" \
+              -delete
+          fi
+
+      - name: Build and package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            npm run build:tiptap
+            npx electron-builder --${{ runner.os == 'macOS' && 'mac' || (runner.os == 'Windows' && 'win' || 'linux') }} --publish always
+          else
+            npm run ${{ matrix.script }}
+          fi
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.exe
+            dist/*.AppImage
+            dist/*.deb
+          if-no-files-found: ignore

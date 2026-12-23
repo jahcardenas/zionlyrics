@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+        <title>ZionLyrics</title>
+        <script>
+            // Evita flash del tema incorrecto y activa el estado de carga
+            (function () {
+                const system = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', system ? 'dark' : 'light');
+            })();
+        </script>
+        <link href="icon.ico" rel="icon" type="image/png"/>
+        <link href="css/base.css" rel="stylesheet"/>
+        <link href="css/layout.css" rel="stylesheet"/>
+        <link href="css/button.css" rel="stylesheet"/>
+        <link href="css/input.css" rel="stylesheet"/>
+        <link href="css/splash.css" rel="stylesheet"/>
+        <link href="css/tooltip.css" rel="stylesheet"/>
+        <link href="css/checkbox.css" rel="stylesheet"/>
+        <link href="css/modal.css" rel="stylesheet"/>
+        <link href="css/submenu.css" rel="stylesheet"/>
+        <link href="css/icon.css" rel="stylesheet"/>
+        <link href="css/library.css" rel="stylesheet"/>
+        <link href="css/card.css" rel="stylesheet"/>
+        <link href="css/popover.css" rel="stylesheet"/>
+        <link href="css/add-chorus-card.css" rel="stylesheet"/>
+        <link href="css/add-verse-card.css" rel="stylesheet"/>
+        <link href="css/list-chorus-card.css" rel="stylesheet"/>
+        <link href="css/list-bible-card.css" rel="stylesheet"/>
+        <link href="css/list-media-card.css" rel="stylesheet"/>
+        <link href="css/marquee.css" rel="stylesheet"/>
+        <link href="css/wordy.css" rel="stylesheet"/>
+        <link href="css/picker-base.css" rel="stylesheet"/>
+        <link href="css/color-picker.css" rel="stylesheet"/>
+        <link href="css/shadow-picker.css" rel="stylesheet"/>
+        <link href="css/multi-picker.css" rel="stylesheet"/>
+        <link href="css/on-air.css" rel="stylesheet"/>
+        <link href="css/visor.css" rel="stylesheet"/>
+        <link href="css/rtl.css" rel="stylesheet" >
+        <link href="css/chorus-editor.css" rel="stylesheet"/>
+        <link href="css/stage-editor.css" rel="stylesheet"/>
+    </head>
+    <body>
+        <!-- 0. Splash Screen -->
+        <div id="splash-screen">
+            <div class="splash-content">
+                <div class="splash-logo-wrap">
+                    <div class="splash-logo-bg"></div>
+                    <svg class="splash-logo" viewBox="0 0 135.46666 135.46667" xmlns="http://www.w3.org/2000/svg">
+                        <g class="splash-arrow-bottom" transform="translate(-30.620407,-15.262037)">
+                            <rect style="fill:#93c5fd;fill-opacity:1;stroke:none"
+                                  width="110.12261" height="23.059855"
+                                  x="-80.152504" y="-155.66684" ry="11.529927"
+                                  transform="matrix(-0.61940575,0.78507102,-0.68673509,-0.72690777,0,0)" />
+                            <rect style="fill:#93c5fd;fill-opacity:1;stroke:none"
+                                  width="74.914726" height="21.915051"
+                                  x="-152.17213" y="-132.95708" ry="10.957524"
+                                  transform="scale(-1)" />
+                        </g>
+                        <g class="splash-arrow-top" transform="translate(-44.378741,-15.262037)">
+                            <rect style="fill:#ffffff;fill-opacity:1;stroke:none"
+                                  width="110.12261" height="23.059855"
+                                  x="-44.477333" y="118.85406" ry="11.529927"
+                                  transform="matrix(0.61940575,-0.78507102,0.68673509,0.72690777,0,0)" />
+                            <rect style="fill:#ffffff;fill-opacity:1;stroke:none"
+                                  width="74.914726" height="21.915051"
+                                  x="58.44841" y="38.586765" ry="10.957524" />
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 15. Popover -->
+        <div id="app-toast" class="app-toast">
+            <div class="app-toast-message"></div>
+            <div class="app-toast-progress-track">
+                <div class="app-toast-progress"></div>
+            </div>
+        </div>
+
+        <!-- 1. Barra de Titulo -->
+        <div id="custom-titlebar">
+            <div id="custom-titlebar-title">ZionLyrics</div>
+            <div id="custom-titlebar-right-group">
+                <div id="custom-titlebar-actions">
+                    <div class="titlebar-btn"
+                         data-function="openAppMenu"
+                         data-i18n-tooltip="str97"
+                         data-tooltip="Configuraciones y más..."
+                         id="titlebar-menu-btn">
+                        <i data-lucide="menu"></i>
+                    </div>
+                </div>
+                <div id="custom-titlebar-controls">
+                    <div class="titlebar-btn"
+                         data-i18n-tooltip="str98"
+                         data-tooltip="Minimizar"
+                         id="tb-minimize">
+                        <i data-lucide="minimize"></i>
+                    </div>
+                    <div class="titlebar-btn"
+                         data-i18n-tooltip="str99"
+                         data-tooltip="Maximizar"
+                         id="tb-maximize">
+                        <i data-lucide="expand"></i>
+                    </div>
+                    <div class="titlebar-btn titlebar-btn-close"
+                         data-i18n-tooltip="str27"
+                         data-tooltip="Cerrar"
+                         id="tb-close">
+                        <i data-lucide="minimize-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 17. Reorganizar Layout -->
+        <div id="layout-edit-bar" class="layout-edit-bar">
+            <div class="leb-text">
+                <i data-lucide="layout-dashboard"></i>
+                <span data-i18n="str355">Reorganizar Layout</span>
+            </div>
+            <div class="leb-actions">
+                <div class="code-btn code-btn-cancel" data-function="restoreDefaultLayout">
+                    <span data-i18n="str356">Restaurar disposición predeterminada</span>
+                </div>
+                <div class="code-btn code-btn-primary" data-function="toggleLayoutEditMode">
+                    <span data-i18n="str357">Terminar</span>
+                </div>
+            </div>
+        </div>
+
+        <script type="importmap">
+            {
+              "imports": {
+                "@floating-ui/core": "./node_modules/@floating-ui/core/dist/floating-ui.core.mjs",
+                "@floating-ui/dom": "./node_modules/@floating-ui/dom/dist/floating-ui.dom.mjs",
+                "@floating-ui/utils": "./node_modules/@floating-ui/utils/dist/floating-ui.utils.mjs",
+                "@floating-ui/utils/dom": "./node_modules/@floating-ui/utils/dist/floating-ui.utils.dom.mjs",
+                "lucide": "./node_modules/lucide/dist/esm/lucide.mjs",
+                "animejs": "./node_modules/animejs/dist/modules/index.js",
+                "sortablejs": "./node_modules/sortablejs/modular/sortable.complete.esm.js"
+              }
+            }
+        </script>
+        <script type="module" src="js/anim.js"></script>
+        <script type="module" src="js/rend-tooltip.js"></script>
+        <script type="module" src="js/rend-icon.js"></script>
+        <script type="module" src="js/rend-picker.js"></script>
+        <script type="module" src="js/rend-modal.js"></script>
+        <script type="module" src="js/tiptap.editor.bundle.js"></script>
+        <script src="node_modules/moveable/dist/moveable.min.js"></script>
+        <script src="js/lodash4.18.1.js"></script>
+        <script src="js/databind.js"></script>
+        <script src="js/debug.js"></script>
+        <script src="js/state.js"></script>
+        <script src="js/session.js"></script>
+        <script src="js/i18n.js"></script>
+        <script src="js/utils.js"></script>
+        <script src="js/thumb.js"></script>
+        <script src="js/font.js"></script>
+        <script src="js/caret.js"></script>
+        <script src="js/chorus.js"></script>
+        <script src="js/chorus-editor.js"></script>
+        <script src="js/bible.js"></script>
+        <script src="js/media.js"></script>
+        <script src="js/wordy.js"></script>
+        <script src="js/displays.js"></script>
+        <script src="js/layer.js"></script>
+        <script src="js/marquee.js"></script>
+        <script src="js/modal.js"></script>
+        <script src="js/popover.js"></script>
+        <script src="js/visor-panel-fit.js"></script>
+        <script src="js/visor.js"></script>
+        <script src="js/controller.js"></script>
+        <script src="js/bible-catalog.js"></script>
+        <script src="js/color-picker.js"></script>
+        <script src="js/multi-picker.js"></script>
+        <script src="js/shadow-picker.js"></script>
+        <script src="js/stage-editor.js"></script>
+        <script src="js/submenu.js"></script>
+        <script src="js/remote-catalog.js"></script>
+        <script src="core/ui.js"></script>
+        <script src="core/integrity.js"></script>
+        <script src="js/events.js"></script>
+    </body>
+</html>

@@ -1,0 +1,101 @@
+/* ==========================================================
+   WORDY — modal editor
+   ========================================================== */
+
+.wordy-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    background: var(--header-bg);
+    border-radius: 6px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.wordy-toolbar-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--border-light);
+    margin: 0 4px;
+}
+
+.wordy-toolbar-font {
+    min-width: 160px;
+}
+
+.wordy-tool-btn {
+    padding: 4px 8px;
+    min-width: 32px;
+    justify-content: center;
+}
+
+.wordy-tool-btn.is-active {
+    background: var(--active-border) !important;
+    color: #ffffff !important;
+}
+
+.wordy-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.wordy-row .wordy-input {
+    flex: 1;
+    min-width: 0;
+}
+
+.wordy-row .wordy-input.wordy-cell-active {
+    border-color: var(--active-border);
+    box-shadow: 0 0 0 1px var(--active-border);
+}
+
+.wordy-row-remove {
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+/* Contenedor del preview (16:9) sin barra de controles */
+.wordy-preview-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #0a0a0a;
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.wordy-preview-wrap #wordy-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.wordy-preview-wrap .thumb-control-bar,
+.wordy-preview-wrap .thumb-label,
+.wordy-preview-wrap .media-controls {
+    display: none !important;
+}
+
+/* Forzar que las cards de la lista wordy mantengan el tamaño compacto de marquesina */
+#wordy-queue-list .mrc-queue-item {
+    flex: 0 0 auto !important;
+    min-height: auto !important;
+    height: auto !important;
+    padding: 8px 10px !important;
+}
+
+#wordy-queue-list .mrc-queue-item-text {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: var(--text-main) !important;
+}
+
+#wordy-queue-list .mrc-queue-item-meta {
+    font-size: 11px !important;
+    color: var(--text-muted) !important;
+}

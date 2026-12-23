@@ -1,0 +1,781 @@
+{
+  "languages": [
+    {
+      "id": "es",
+      "label": "Español",
+      "dir": "ltr",
+      "fileName": "es.json"
+    },
+    {
+      "id": "en",
+      "label": "English",
+      "dir": "ltr",
+      "fileName": "en.json"
+    },
+    {
+      "id": "zh-cn",
+      "label": "简体中文",
+      "dir": "ltr",
+      "fileName": "zh-cn.json"
+    },
+    {
+      "id": "zh-tw",
+      "label": "繁體中文",
+      "dir": "ltr",
+      "fileName": "zh-tw.json"
+    },
+    {
+      "id": "it",
+      "label": "Italiano",
+      "dir": "ltr",
+      "fileName": "it.json"
+    },
+    {
+      "id": "ja",
+      "label": "日本語",
+      "dir": "ltr",
+      "fileName": "ja.json"
+    },
+    {
+      "id": "id",
+      "label": "Bahasa Indonesia",
+      "dir": "ltr",
+      "fileName": "id.json"
+    },
+    {
+      "id": "am",
+      "label": "አማርኛ",
+      "dir": "ltr",
+      "fileName": "am.json"
+    },
+    {
+      "id": "af",
+      "label": "Afrikaans",
+      "dir": "ltr",
+      "fileName": "af.json"
+    },
+    {
+      "id": "el",
+      "label": "Ελληνικά",
+      "dir": "ltr",
+      "fileName": "el.json"
+    },
+    {
+      "id": "de",
+      "label": "Deutsch",
+      "dir": "ltr",
+      "fileName": "de.json"
+    },
+    {
+      "id": "fr",
+      "label": "Français",
+      "dir": "ltr",
+      "fileName": "fr.json"
+    },
+    {
+      "id": "ko",
+      "label": "한국어",
+      "dir": "ltr",
+      "fileName": "ko.json"
+    },
+    {
+      "id": "ru",
+      "label": "Русский",
+      "dir": "ltr",
+      "fileName": "ru.json"
+    },
+    {
+      "id": "pl",
+      "label": "Polski",
+      "dir": "ltr",
+      "fileName": "pl.json"
+    },
+    {
+      "id": "ro",
+      "label": "Română",
+      "dir": "ltr",
+      "fileName": "ro.json"
+    },
+    {
+      "id": "pt",
+      "label": "Português",
+      "dir": "ltr",
+      "fileName": "pt.json"
+    },
+    {
+      "id": "ar",
+      "label": "العربية",
+      "dir": "rtl",
+      "fileName": "ar.json"
+    },
+    {
+      "id": "he",
+      "label": "עברית",
+      "dir": "rtl",
+      "fileName": "he.json"
+    },
+    {
+      "id": "fa",
+      "label": "فارسی",
+      "dir": "rtl",
+      "fileName": "fa.json"
+    },
+    {
+      "id": "ig",
+      "label": "Igbo",
+      "dir": "ltr",
+      "fileName": "ig.json"
+    },
+    {
+      "id": "sw",
+      "label": "Kiswahili",
+      "dir": "ltr",
+      "fileName": "sw.json"
+    },
+    {
+      "id": "tl",
+      "label": "Filipino",
+      "dir": "ltr",
+      "fileName": "tl.json"
+    },
+    {
+      "id": "yo",
+      "label": "Yorùbá",
+      "dir": "ltr",
+      "fileName": "yo.json"
+    },
+    {
+      "id": "uk",
+      "label": "Українська",
+      "dir": "ltr",
+      "fileName": "uk.json"
+    },
+    {
+      "id": "zu",
+      "label": "isiZulu",
+      "dir": "ltr",
+      "fileName": "zu.json"
+    },
+    {
+      "id": "ha",
+      "label": "Hausa",
+      "dir": "ltr",
+      "fileName": "ha.json"
+    },
+    {
+      "id": "hi",
+      "label": "हिन्दी",
+      "dir": "ltr",
+      "fileName": "hi.json"
+    },
+    {
+      "id": "bn",
+      "label": "বাংলা",
+      "dir": "ltr",
+      "fileName": "bn.json"
+    },
+    {
+      "id": "mr",
+      "label": "मराठी",
+      "dir": "ltr",
+      "fileName": "mr.json"
+    },
+    {
+      "id": "te",
+      "label": "తెలుగు",
+      "dir": "ltr",
+      "fileName": "te.json"
+    },
+    {
+      "id": "ta",
+      "label": "தமிழ்",
+      "dir": "ltr",
+      "fileName": "ta.json"
+    },
+    {
+      "id": "vi",
+      "label": "Tiếng Việt",
+      "dir": "ltr",
+      "fileName": "vi.json"
+    },
+    {
+      "id": "ms",
+      "label": "Bahasa Melayu",
+      "dir": "ltr",
+      "fileName": "ms.json"
+    },
+    {
+      "id": "hy",
+      "label": "Հայերեն",
+      "dir": "ltr",
+      "fileName": "hy.json"
+    },
+    {
+      "id": "az",
+      "label": "Azərbaycanca",
+      "dir": "ltr",
+      "fileName": "az.json"
+    },
+    {
+      "id": "be",
+      "label": "Беларуская",
+      "dir": "ltr",
+      "fileName": "be.json"
+    },
+    {
+      "id": "bs",
+      "label": "Bosanski",
+      "dir": "ltr",
+      "fileName": "bs.json"
+    },
+    {
+      "id": "bg",
+      "label": "Български",
+      "dir": "ltr",
+      "fileName": "bg.json"
+    },
+    {
+      "id": "hr",
+      "label": "Hrvatski",
+      "dir": "ltr",
+      "fileName": "hr.json"
+    },
+    {
+      "id": "cs",
+      "label": "Čeština",
+      "dir": "ltr",
+      "fileName": "cs.json"
+    },
+    {
+      "id": "ka",
+      "label": "ქართული",
+      "dir": "ltr",
+      "fileName": "ka.json"
+    },
+    {
+      "id": "hu",
+      "label": "Magyar",
+      "dir": "ltr",
+      "fileName": "hu.json"
+    },
+    {
+      "id": "is",
+      "label": "Íslenska",
+      "dir": "ltr",
+      "fileName": "is.json"
+    },
+    {
+      "id": "jv",
+      "label": "Basa Jawa",
+      "dir": "ltr",
+      "fileName": "jv.json"
+    },
+    {
+      "id": "kk",
+      "label": "Қазақша",
+      "dir": "ltr",
+      "fileName": "kk.json"
+    },
+    {
+      "id": "ku",
+      "label": "Kurdî (Kurmancî)",
+      "dir": "ltr",
+      "fileName": "ku.json"
+    },
+    {
+      "id": "ckb",
+      "label": "کوردی (سۆرانی)",
+      "dir": "rtl",
+      "fileName": "ckb.json"
+    },
+    {
+      "id": "lo",
+      "label": "ລາວ",
+      "dir": "ltr",
+      "fileName": "lo.json"
+    },
+    {
+      "id": "mn",
+      "label": "Монгол",
+      "dir": "ltr",
+      "fileName": "mn.json"
+    },
+    {
+      "id": "ne",
+      "label": "नेपाली",
+      "dir": "ltr",
+      "fileName": "ne.json"
+    },
+    {
+      "id": "sr",
+      "label": "Српски",
+      "dir": "ltr",
+      "fileName": "sr.json"
+    },
+    {
+      "id": "so",
+      "label": "Soomaali",
+      "dir": "ltr",
+      "fileName": "so.json"
+    },
+    {
+      "id": "tg",
+      "label": "Тоҷикӣ",
+      "dir": "ltr",
+      "fileName": "tg.json"
+    },
+    {
+      "id": "th",
+      "label": "ไทย",
+      "dir": "ltr",
+      "fileName": "th.json"
+    },
+    {
+      "id": "tr",
+      "label": "Türkçe",
+      "dir": "ltr",
+      "fileName": "tr.json"
+    },
+    {
+      "id": "ug",
+      "label": "ئۇيغۇرچە",
+      "dir": "rtl",
+      "fileName": "ug.json"
+    },
+    {
+      "id": "uz",
+      "label": "Oʻzbekcha",
+      "dir": "ltr",
+      "fileName": "uz.json"
+    },
+    {
+      "id": "yi",
+      "label": "ייִדיש",
+      "dir": "rtl",
+      "fileName": "yi.json"
+    }
+  ],
+  "bibles": [
+    {
+      "bible": "Afrikaans Bybel 1953",
+      "abbrev": "AFR1953",
+      "lang": "Afrikaans",
+      "canon": "protestant",
+      "copyright": "Copyright © 1933, 1953, Bybelgenootskap van Suid Afrika. This Bible is copyrighted, however it may be duplicated and used for non-commercial purposes only.",
+      "fileName": "AFR1953.json"
+    },
+    {
+      "bible": "Amharic Bible",
+      "abbrev": "AMH1962",
+      "lang": "አማርኛ",
+      "canon": "protestant",
+      "copyright": "Copyright © 2020 Henok Hailemariam",
+      "fileName": "AMH1962.json"
+    },
+    {
+      "bible": "Almeida Revista e Atualizada",
+      "abbrev": "ARA1953",
+      "lang": "Português",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "ARA1953.json"
+    },
+    {
+      "bible": "Baịbụlụ Nsọ nʼIgbo Ndị Ugbu a",
+      "abbrev": "BIU2020",
+      "lang": "Ásụ̀sụ̀ Ìgbò",
+      "canon": "protestant",
+      "copyright": "Copyright © 1980, 1988, 2019, 2020 by Biblica, Inc.",
+      "fileName": "BIU2020.json"
+    },
+    {
+      "bible": "Chinese Union Version Simplified",
+      "abbrev": "CUVS1919",
+      "lang": "简体中文",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "CUVS1919.json"
+    },
+    {
+      "bible": "Chinese Union Version Traditional",
+      "abbrev": "CUVT1919",
+      "lang": "繁體中文",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "CUVT1919.json"
+    },
+    {
+      "bible": "Diodati Bibbia 1885",
+      "abbrev": "DB1885",
+      "lang": "Italiano",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "DB1885.json"
+    },
+    {
+      "bible": "H Αγία Γραφή στη Δημοτική Φίλος Πέργαμος",
+      "abbrev": "FPB2013",
+      "lang": "ελληνικά",
+      "canon": "protestant",
+      "copyright": "Copyright © 1994 The Holy Bible, Spyros Filos Translation. All rights reserved.",
+      "fileName": "FPB2013.json"
+    },
+    {
+      "bible": "Colloquial Japanese Bible",
+      "abbrev": "JA1955",
+      "lang": "日本語",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "JA1955.json"
+    },
+    {
+      "bible": "King James Version",
+      "abbrev": "KJV1769",
+      "lang": "English",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "KJV1769.json"
+    },
+    {
+      "bible": "Korean Revised Version",
+      "abbrev": "KRV1961",
+      "lang": "한국어",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "KRV1961.json"
+    },
+    {
+      "bible": "La Sainte Bible par Louis Segond",
+      "abbrev": "LSG1910",
+      "lang": "Français",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "LSG1910.json"
+    },
+    {
+      "bible": "Luther Bibel",
+      "abbrev": "LUTH1545",
+      "lang": "Deutsch",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "LUTH1545.json"
+    },
+    {
+      "bible": "New American Standard Bible",
+      "abbrev": "NASB2020",
+      "lang": "English",
+      "canon": "protestant",
+      "copyright": "Copyright © 1960, 1971, 1977, 1995, 2020 by The Lockman Foundation. All rights reserved.",
+      "fileName": "NASB2020.json"
+    },
+    {
+      "bible": "Ohienko Ukrainian Bible",
+      "abbrev": "OUB1988",
+      "lang": "Українська",
+      "canon": "protestant",
+      "copyright": "CC BY-SA 4.0",
+      "fileName": "OUB1988.json
+    },
+    {
+      "bible": "Open Yoruba Contemporary Bible",
+      "abbrev": "OYCB2017",
+      "lang": "Yorùbá",
+      "canon": "protestant",
+      "copyright": "Copyright © 2009, 2017 by Biblica, Inc. Review the license agreements before distributing.",
+      "fileName": "OYCB2017.json"
+    },
+    {
+      "bible": "Persian Contemporary Bible",
+      "abbrev": "PCB2022",
+      "lang": "فارسی",
+      "canon": "protestant",
+      "copyright": "Copyright © 1995, 2005, 2018, 2022 by Biblica, Inc.",
+      "fileName": "PCB2022.json"
+    },
+    {
+      "bible": "P. Kulish Ukrainian Holy Bible",
+      "abbrev": "PKUB1905",
+      "lang": "Українська",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "PKUB1905.json"
+    },
+    {
+      "bible": "Traducerea Cornilescu",
+      "abbrev": "RMNN1924",
+      "lang": "Română",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "RMNN1924.json"
+    },
+    {
+      "bible": "Russian Synodal Version",
+      "abbrev": "RUSV1876",
+      "lang": "Русский",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "RUSV1876.json"
+    },
+    {
+      "bible": "Reina-Valera Version 1960",
+      "abbrev": "RVR1960",
+      "lang": "Español",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "RVR1960.json"
+    },
+    {
+      "bible": "Die Schlachter Bibel",
+      "abbrev": "SCH1951",
+      "lang": "Deutsch",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "SCH1951.json"
+    },
+    {
+      "bible": "Sabon Rai Don Kowa",
+      "abbrev": "SRK2020",
+      "lang": "Hausawa",
+      "canon": "protestant",
+      "copyright": "Copyright © 2009, 2020 by Biblica, Inc.",
+      "fileName": "SRK2020.json"
+    },
+    {
+      "bible": "Swahili Revised Union Version",
+      "abbrev": "SRUV2005",
+      "lang": "Kiswahili",
+      "canon": "protestant",
+      "copyright": "Copyright © 2005 by Bible Society of Kenya, and Bible Society of Tanzania.",
+      "fileName": "SRUV2005.json"
+    },
+    {
+      "bible": "Smith Van Dyke",
+      "abbrev": "SVD1865",
+      "lang": "العربية",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "SVD1865.json"
+    },
+    {
+      "bible": "Tagalog Ang Biblia",
+      "abbrev": "TAB1905",
+      "lang": "Tagalog",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "TAB1905.json"
+    },
+    {
+      "bible": "Alkitab Terjemahan Baru",
+      "abbrev": "TB1974",
+      "lang": "Bahasa Indonesia",
+      "copyright": "Copyright © 1994 by Indonesian Bible Society. Released for non-profit scholarly and personal use. Not to be sold for profit. When making formal public reference to the materials, please acknowledge The Indonesian Bible Society (Lembaga Alkitab Indonesia) as the copyright holder.",
+      "fileName": "TB1974.json"
+    },
+    {
+      "bible": "Uwspółcześniona Biblia Gdańska",
+      "abbrev": "UBG2017",
+      "lang": "Polski",
+      "canon": "protestant",
+      "copyright": "Copyright © 2017 by Gate of Hope Foundation. The publisher authorizes all copying and distribution of this work both in part and in its entirety, under the condition that it is done completely free of charge and that the content remains completely unchanged. Distribution for commercial purposes requires written permission from the Foundation.",
+      "fileName": "UBG2017.json"
+    },
+    {
+      "bible": "Westminster Leningrad Codex",
+      "abbrev": "WLC",
+      "lang": "עברית",
+      "canon": "protestant",
+      "copyright": "This Bible is in the Public Domain.",
+      "fileName": "WLC.json"
+    },
+    {
+      "bible": "The Holy Bible in Zulu",
+      "abbrev": "ZUL1959",
+      "lang": "isiZulu",
+      "canon": "protestant",
+      "copyright": "Copyright © 1959 by Bible Society of South Africa. Check license before redistribution.",
+      "fileName": "ZUL1959.json"
+    }
+  ],
+  "fonts": [
+    {
+      "family": "EB Garamond",
+      "fileName": "EBGaramond-VariableFont_wght.ttf",
+      "type": "serif"
+    },
+    {
+      "family": "EB Garamond",
+      "fileName": "EBGaramond-Italic-VariableFont_wght.ttf",
+      "type": "serif"
+    },
+    {
+      "family": "Inter",
+      "fileName": "Inter-VariableFont_opsz,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Inter",
+      "fileName": "Inter-Italic-VariableFont_opsz,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Montserrat",
+      "fileName": "Montserrat-VariableFont_wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Montserrat",
+      "fileName": "Montserrat-Italic-VariableFont_wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Naskh Arabic",
+      "fileName": "NotoNaskhArabic-VariableFont_wght.ttf",
+      "type": "serif"
+    },
+    {
+      "family": "Noto Sans",
+      "fileName": "NotoSans-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans",
+      "fileName": "NotoSans-Italic-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans Arabic",
+      "fileName": "NotoSansArabic-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans Bengali",
+      "fileName": "NotoSansBengali-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans Devanagari",
+      "fileName": "NotoSansDevanagari-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans Ethiopic",
+      "fileName": "NotoSansEthiopic-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans Hebrew",
+      "fileName": "NotoSansHebrew-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans JP",
+      "fileName": "NotoSansJP-VariableFont_wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans KR",
+      "fileName": "NotoSansKR-VariableFont_wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans Myanmar",
+      "fileName": "NotoSansMyanmar-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans SC",
+      "fileName": "NotoSansSC-VariableFont_wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans Tagalog",
+      "fileName": "NotoSansTagalog-Regular.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans Tai Viet",
+      "fileName": "NotoSansTaiViet-Regular.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans Tamil",
+      "fileName": "NotoSansTamil-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans TC",
+      "fileName": "NotoSansTC-VariableFont_wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans Telugu",
+      "fileName": "NotoSansTelugu-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Sans Thai",
+      "fileName": "NotoSansThai-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Noto Serif",
+      "fileName": "NotoSerif-VariableFont_wdth,wght.ttf",
+      "type": "serif"
+    },
+    {
+      "family": "Noto Serif",
+      "fileName": "NotoSerif-Italic-VariableFont_wdth,wght.ttf",
+      "type": "serif"
+    },
+    {
+      "family": "Roboto",
+      "fileName": "Roboto-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Roboto",
+      "fileName": "Roboto-Italic-VariableFont_wdth,wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Roboto Serif",
+      "fileName": "RobotoSerif-VariableFont_GRAD,opsz,wdth,wght.ttf",
+      "type": "serif"
+    },
+    {
+      "family": "Roboto Serif",
+      "fileName": "RobotoSerif-Italic-VariableFont_GRAD,opsz,wdth,wght.ttf",
+      "type": "serif"
+    },
+    {
+      "family": "Source Sans 3",
+      "fileName": "SourceSans3VF-Upright.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Source Sans 3",
+      "fileName": "SourceSans3VF-Italic.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Source Serif 4",
+      "fileName": "SourceSerif4Variable-Roman.ttf",
+      "type": "serif"
+    },
+    {
+      "family": "Source Serif 4",
+      "fileName": "SourceSerif4Variable-Italic.ttf",
+      "type": "serif"
+    },
+    {
+      "family": "Work Sans",
+      "fileName": "WorkSans-VariableFont_wght.ttf",
+      "type": "sans"
+    },
+    {
+      "family": "Work Sans",
+      "fileName": "WorkSans-Italic-VariableFont_wght.ttf",
+      "type": "sans"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+<!-- 18. Wordy -->
+<div class="modal-overlay" id="wordy-add-modal">
+    <div class="modal-content" style="width: 1080px; height: 640px;">
+        <div class="modal-header" data-i18n="str369">Palabras de estudio</div>
+
+        <div class="modal-body" style="display:flex; flex-direction:column; overflow:hidden; gap:10px; padding: 10px;">
+
+            <!-- TOOLBAR (Full width) -->
+            <div class="wordy-toolbar">
+                <div class="cc-multi-btn wordy-toolbar-font" data-function="openWordyFontPicker" id="wordy-toolbar-font">
+                    <span class="cc-multi-btn-label" data-i18n="str265">Predeterminada</span>
+                    <i class="cc-multi-btn-chevron" data-lucide="chevron-down"></i>
+                </div>
+                <div class="wordy-toolbar-sep"></div>
+                <div class="code-btn wordy-tool-btn" data-function="toggleWordyFormat" data-function-arg1="bold">
+                    <i data-lucide="bold"></i>
+                </div>
+                <div class="code-btn wordy-tool-btn" data-function="toggleWordyFormat" data-function-arg1="italic">
+                    <i data-lucide="italic"></i>
+                </div>
+                <div class="code-btn wordy-tool-btn" data-function="toggleWordyFormat" data-function-arg1="underline">
+                    <i data-lucide="underline"></i>
+                </div>
+                <div class="code-btn wordy-tool-btn" data-function="toggleWordyFormat" data-function-arg1="strike">
+                    <i data-lucide="strikethrough"></i>
+                </div>
+                <div class="wordy-toolbar-sep"></div>
+                <div class="cc-cp-preview" data-function="openWordyColorPicker" id="wordy-toolbar-color"></div>
+                <div style="flex:1;"></div>
+                <div class="code-btn" data-function="addWordyRow">
+                    <i data-lucide="square-plus"></i>
+                    <span data-i18n="str373">Agregar fila</span>
+                </div>
+                <div class="code-btn" data-function="resetWordyDraft">
+                    <i data-lucide="eraser"></i>
+                    <span data-i18n="str17">Limpiar</span>
+                </div>
+            </div>
+
+            <!-- 2 COLUMNAS (Flex row forzado) -->
+            <div style="display:flex; flex-direction:row; gap:12px; flex:1; min-height:0; overflow:hidden;">
+
+                <!-- COLUMNA IZQUIERDA: INPUTS -->
+                <div style="flex:1; min-width:0; display:flex; flex-direction:column; overflow-y:auto; padding: 8px;">
+                    <div id="wordy-rows-container"></div>
+                </div>
+
+                <!-- COLUMNA DERECHA: PREVIEW + QUEUE -->
+                <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:10px; overflow:hidden; padding: 8px;">
+                    <!-- PREVIEW -->
+                    <div class="cc-section cc-section-flat" style="flex-shrink:0;">
+                        <div class="cc-section-title" data-i18n="str36">Vista previa</div>
+                        <div class="wordy-preview-wrap">
+                            <div id="wordy-preview"></div>
+                        </div>
+                    </div>
+
+                    <!-- QUEUE -->
+                    <div class="cc-section" style="flex:1; min-height:0; display:flex; flex-direction:column;">
+                        <div class="cc-section-title" data-i18n="str369">Palabras de estudio</div>
+                        <div class="mrc-queue-list" id="wordy-queue-list" style="flex:1; min-height:0;"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="modal-footer modal-footer-right">
+            <div class="code-btn code-btn-primary" data-function="saveWordyFromModal">
+                <span data-i18n="str57">Guardar</span>
+            </div>
+            <div class="code-btn code-btn-cancel" data-function="closeModal" data-function-arg1="wordy-add-modal">
+                <span data-i18n="str27">Cancelar</span>
+            </div>
+        </div>
+    </div>
+</div>

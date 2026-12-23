@@ -1,0 +1,220 @@
+        <!-- 2. Columnas Principales -->
+        <div id="app">
+            <!-- Columna 1: Cantos (Peso 20) -->
+            <div class="col-panel" id="col-1" style="flex: 20; display: flex; flex-direction: column; padding: 4px;">
+                <div class="panel-header">
+                    <div class="drag-grip" data-i18n--tooltip="str320">
+                        <div class="grip-line"></div><div class="grip-line"></div><div class="grip-line"></div>
+                        <div class="grip-line"></div><div class="grip-line"></div><div class="grip-line"></div>
+                    </div>
+                    <span data-i18n="str2">Cantos</span>
+                    <!-- En la columna 1 (Cantos) -->
+                    <div class="header-actions" style="position: relative;">
+                        <div class="code-btn menu-btn"
+                             data-function="toggleDropdown"
+                             data-i18n-tooltip="str100"
+                             data-tooltip="Opciones de Cantos"
+                             role="button"
+                             style="padding: 2px 8px; font-size: 16px; line-height: 1; cursor: pointer;"
+                             tabindex="0">
+                            <i data-lucide="settings"></i>
+                        </div>
+                        <div class="dropdown-menu">
+                            <div class="dd-item" data-function="openModal" data-function-arg1="agregar-coro-modal">
+                                <i data-lucide="square-plus"></i>
+                                <span data-i18n="str3">Agregar</span>
+                            </div>
+                            <div class="dd-item dd-danger" data-callback-function="closeAllDropdowns" data-function="removeChorus">
+                                <i data-lucide="square-minus"></i>
+                                <span data-i18n="str4">Quitar</span>
+                            </div>
+                            <div class="dd-sep">
+                            </div>
+                            <div class="dd-section-title" data-i18n="str5">
+                                Dispositivos de salida
+                            </div>
+                            <div class="dd-output-list" id="choruses-output-list">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="listview top-listview" id="list-cantos-top">
+                </div>
+                <div class="panel-subheader" data-i18n="str6">
+                    Estrofas
+                </div>
+                <div class="listview bottom-listview" id="list-cantos-bottom">
+                </div>
+            </div>
+
+            <!-- RESIZER 1 -->
+            <div class="col-resizer" data-left="col-1" data-right="col-2" data-i18n-tooltip="str296"></div>
+
+            <!-- Columna 2: Citas Bíblicas (Peso 25) -->
+            <div class="col-panel" id="col-2" style="flex: 25; display: flex; flex-direction: column; padding: 4px;">
+                <div class="panel-header">
+                    <div class="drag-grip" data-i18n--tooltip="str320">
+                        <div class="grip-line"></div><div class="grip-line"></div><div class="grip-line"></div>
+                        <div class="grip-line"></div><div class="grip-line"></div><div class="grip-line"></div>
+                    </div>
+                    <span data-i18n="str7">Citas Bíblicas</span>
+                    <div class="header-actions" style="position: relative;">
+                        <div class="code-btn menu-btn"
+                             data-function="toggleDropdown"
+                             data-i18n-tooltip="str101"
+                             data-tooltip="Opciones de Citas Bíblicas"
+                             role="button"
+                             style="padding: 2px 8px; font-size: 16px; line-height: 1; cursor: pointer;"
+                             tabindex="0">
+                            <i data-lucide="settings"></i>
+                        </div>
+                        <div class="dropdown-menu">
+                            <div class="dd-item" data-function="openModal" data-function-arg1="agregar-biblia-modal">
+                                <i data-lucide="square-plus"></i>
+                                <span data-i18n="str3">Agregar</span>
+                            </div>
+                            <div class="dd-item dd-danger" data-function="removeBible">
+                                <i data-lucide="square-minus"></i>
+                                <span data-i18n="str4">Quitar</span>
+                            </div>
+                            <div class="dd-sep">
+                            </div>
+                            <div class="dd-section-title" data-i18n="str5">
+                                Dispositivos de salida
+                            </div>
+                            <div class="dd-output-list" id="bibles-output-list">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="listview top-listview" id="list-bibles-top">
+                </div>
+                <div class="panel-subheader" data-i18n="str8">
+                    Versículo
+                </div>
+                <div class="listview bottom-listview" id="list-bibles-bottom">
+                </div>
+            </div>
+
+            <!-- RESIZER 2 -->
+            <div class="col-resizer" data-left="col-2" data-right="col-3" data-i18n-tooltip="str296"></div>
+
+            <!-- Columna 3: Multimedia (Peso 20) -->
+            <div class="col-panel" id="col-3" style="flex: 20; display: flex; flex-direction: column; padding: 4px;">
+                <div class="panel-header">
+                    <div class="drag-grip" data-i18n--tooltip="str320">
+                        <div class="grip-line"></div><div class="grip-line"></div><div class="grip-line"></div>
+                        <div class="grip-line"></div><div class="grip-line"></div><div class="grip-line"></div>
+                    </div>
+                    <span data-i18n="str9">Multimedia</span>
+                    <div class="header-actions" style="position: relative;">
+                        <div class="code-btn menu-btn"
+                             data-function="toggleDropdown"
+                             data-i18n-tooltip="str102"
+                             data-tooltip="Opciones de Multimedia"
+                             role="button"
+                             style="padding: 2px 8px; font-size: 16px; line-height: 1; cursor: pointer;"
+                             tabindex="0">
+                            <i data-lucide="settings"></i>
+                        </div>
+                        <div class="dropdown-menu">
+                            <div class="dd-item has-submenu" data-submenu="media-add-submenu">
+                                <i data-lucide="square-plus"></i>
+                                <span data-i18n="str3">Agregar</span>
+                                <i data-lucide="chevron-right" class="dd-submenu-arrow"></i>
+                                <div class="dropdown-menu submenu" id="media-add-submenu">
+                                    <div class="dd-item" data-function="addMedia">
+                                        <i data-lucide="image-plus"></i>
+                                        <span data-i18n="str9">Multimedia</span>
+                                    </div>
+                                    <div class="dd-item" data-callback-function="closeAllDropdowns" data-function="openSermonTitleModal">
+                                        <i data-lucide="text-cursor-input"></i>
+                                        <span data-i18n="str322">Título del sermón</span>
+                                    </div>
+                                    <div class="dd-item" data-callback-function="closeAllDropdowns" data-function="openWordyModal">
+                                        <i data-lucide="grid-3x3"></i>
+                                        <span data-i18n="str369">Palabras de estudio</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dd-item dd-danger" data-function="removeMedia">
+                                <i data-lucide="square-minus"></i>
+                                <span data-i18n="str4">Quitar</span>
+                            </div>
+                            <div class="dd-sep"></div>
+                            <div class="dd-item" data-function="openMediaPlaylistModal">
+                                <i data-lucide="list-video"></i>
+                                <span data-i18n="str154">Lista de reproducción</span>
+                            </div>
+                            <div class="dd-sep"></div>
+                            <div class="dd-section-title" data-i18n="str5">Dispositivos de salida</div>
+                            <div class="dd-output-list" id="media-output-list"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="media-area"
+                     id="media-container"
+                     style="flex:1; min-height:0; position:relative; background:var(--panel-bg); border-radius:2px; margin:0; display:flex; flex-direction:column; overflow:hidden;">
+                    <div class="drop-zone-message" data-i18n="str10" id="drop-message">Suelta aquí los archivos multimedia</div>
+                    <div class="listview" id="list-media" style="flex:1; overflow-y:auto; border:none; margin:0; padding:0;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESIZER 3 -->
+            <div class="col-resizer" data-left="col-3" data-right="col-4" data-i18n-tooltip="str296"></div>
+
+            <!-- Columna 4: Proyección (Peso 23) -->
+            <div class="col-panel" id="col-4" style="flex: 23; display: flex; flex-direction: column; padding: 4px;">
+                <div class="panel-header">
+                    <div class="drag-grip" data-i18n--tooltip="str320">
+                        <div class="grip-line"></div><div class="grip-line"></div><div class="grip-line"></div>
+                        <div class="grip-line"></div><div class="grip-line"></div><div class="grip-line"></div>
+                    </div>
+                    <span data-i18n="str11">Proyección</span>
+                    <div class="header-actions" style="position: relative;">
+                        <div class="code-btn menu-btn"
+                             data-function="toggleDropdown"
+                             data-i18n-tooltip="str103"
+                             data-tooltip="Opciones de Proyección"
+                             role="button"
+                             style="padding: 2px 8px; font-size: 16px; line-height: 1; cursor: pointer;"
+                             tabindex="0">
+                            <i data-lucide="settings"></i>
+                        </div>
+                        <div class="dropdown-menu">
+                            <div class="dd-item" data-function="openStageEditor" data-function-arg1="null" data-function-arg2="true">
+                                <i data-lucide="monitor-cog"></i>
+                                <span data-i18n="str12">Configurar todos</span>
+                            </div>
+                            <div class="dd-sep"></div>
+                            <div class="dd-item" data-function="openModal" data-function-arg1="configurar-marquesina">
+                                <i data-lucide="message-square-quote"></i>
+                                <span data-i18n="str13">Marquesina</span>
+                            </div>
+                            <div class="dd-sep"></div>
+                            <div class="dd-item" data-function="startAllProjectors">
+                                <i data-lucide="monitor-play"></i>
+                                <span data-i18n="str14">Iniciar todos</span>
+                            </div>
+                            <div class="dd-item" data-function="pauseAllProjectors">
+                                <i data-lucide="monitor-pause"></i>
+                                <span data-i18n="str15">Pausar todos</span>
+                            </div>
+                            <div class="dd-item dd-danger" data-function="stopAllProjectors">
+                                <i data-lucide="monitor-stop"></i>
+                                <span data-i18n="str16">Detener todos</span>
+                            </div>
+                            <div class="dd-sep"></div>
+                            <div class="dd-item dd-danger" data-function="clearAllProjectors">
+                                <i data-lucide="monitor-x"></i>
+                                <span data-i18n="str17">Limpiar</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="projection-container"
+                     style="flex:1; display:flex; flex-direction:column; gap:6px; padding:4px; overflow-y:auto; background:#000; border:1px solid var(--border-dark); border-radius:2px; margin:0;">
+                </div>
+            </div>
+        </div>
