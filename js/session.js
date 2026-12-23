@@ -315,21 +315,6 @@ function buildSessionId() {
     return `session-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}-${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
 }
 
-async function loadCurrentSession() {
-    if (!state.sessionId) return null;
-    const result = await window.electronAPI.loadFile(`sessions/${state.sessionId}.json`);
-    if (result.success && result.data) {
-        state.session = result.data;
-    } else {
-        state.session = { createdAt: Date.now(), marquees: [] };
-    }
-    return state.session;
-}
-
-/*async function persistSession() {
-    if (!state.sessionId) return;
-    await window.electronAPI.saveFile(`sessions/${state.sessionId}.json`, state.session);
-}*/
 
 function todayFileName() {
     const d = new Date();

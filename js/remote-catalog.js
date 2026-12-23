@@ -8,6 +8,8 @@
     const RAW_BASE   = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}`;
     const CATALOG_URL = `${RAW_BASE}/catalog.json`;
 
+    let _remoteTreeCache = null;
+
     function formatBytes(bytes) {
         if (!bytes) return '0 KB';
         if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -76,7 +78,28 @@
             const catRes = await fetch(CATALOG_URL, { cache: 'no-store' });
             if (catRes.ok) {
                 const catalog = await catRes.json();
-                mergeCatalogEntries(catalog);
+
+                const [languages, bibles, fonts] = await Promise.all([
+                    filterExistingRemoteEntries(catalog.languages, {
+                        dir: 'lang',
+                        getFileName: rem => rem.fileName || `${rem.id}.json`
+                    }),
+                    filterExistingRemoteEntries(catalog.bibles, {
+                        dir: 'json',
+                        getFileName: rem => rem.fileName || `${rem.abbrev || rem.bible}.json`
+                    }),
+                    filterExistingRemoteEntries(catalog.fonts, {
+                        dir: 'fonts',
+                        getFileName: rem => rem.fileName || rem.file
+                    })
+                ]);
+
+                mergeCatalogEntries({
+                    ...catalog,
+                    languages,
+                    bibles,
+                    fonts
+                });
                 return;
             }
 
@@ -134,6 +157,58 @@
         } catch (err) {
             debugLog('REMOTE', 'Could not review remote catalog: ', err.message);
         }
+    }
+
+    async function fetchRemoteTreeFiles() {
+        if (_remoteTreeCache) return _remoteTreeCache;
+
+        try {
+            const res = await fetch(TREE_API, {
+                headers: { 'Accept': 'application/vnd.github+json' },
+                cache: 'no-store'
+            });
+            if (!res.ok) return null;
+
+            const data = await res.json();
+            const byDir = new Map();
+
+            for (const item of (data.tree || [])) {
+                if (item.type !== 'blob' || !item.path.includes('/')) continue;
+                const slashIdx = item.path.indexOf('/');
+                const dir = item.path.slice(0, slashIdx);
+                const name = item.path.slice(slashIdx + 1).split('/').pop().toLowerCase();
+
+                if (!byDir.has(dir)) byDir.set(dir, new Set());
+                byDir.get(dir).add(name);
+            }
+
+            _remoteTreeCache = byDir;
+            return byDir;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    async function filterExistingRemoteEntries(entries, {
+        dir,
+        getFileName,
+        strictOnError = false
+    }) {
+        if (!Array.isArray(entries) || entries.length === 0) return [];
+
+        const treeByDir = await fetchRemoteTreeFiles();
+        const dirFiles = treeByDir?.get(dir);
+
+        if (!dirFiles) {
+            return strictOnError ? [] : entries;
+        }
+
+        return entries.filter(entry => {
+            const rawName = getFileName(entry);
+            if (!rawName) return false;
+            const normalized = String(rawName).split('/').pop().toLowerCase();
+            return dirFiles.has(normalized);
+        });
     }
 
     function mergeCatalogEntries({ languages = [], fonts = [], bibles = [] }) {

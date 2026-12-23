@@ -70,7 +70,6 @@
    - Retención de hover del ítem padre mientras el submenú está abierto
    - Cierre del submenú al salir, sin cerrar el dropdown padre
    ========================================================== */
-
 .header-actions .code-btn.menu-btn:has(+ .dropdown-menu.show) {
     background: var(--code-btn-hover-bg);
     color: var(--text-main);
@@ -100,4 +99,25 @@
 .dropdown-menu.submenu.flip-left {
     left: auto;
     right: calc(100% + 4px);
+}
+
+
+/* ==========================================================
+   BADGES DE ACTUALIZACION
+   ========================================================== */
+.ui-update-badge,
+.ui-restart-badge {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.ui-update-badge {
+    background: #e0a12b;
+}
+
+.ui-restart-badge {
+    background: #3988d6;
 }

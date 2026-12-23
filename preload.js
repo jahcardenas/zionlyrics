@@ -27,6 +27,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
         return () => ipcRenderer.removeListener('remote-download-progress', handler);
     },
 
+    // Actualizaciones de interfaz
+    checkUIUpdates: () => ipcRenderer.invoke('check-ui-updates'),
+    installUIUpdates: () => ipcRenderer.invoke('install-ui-updates'),
+
     // Displays y proyectores
     getDisplays:            ()          => ipcRenderer.invoke('get-displays'),
     openProjectorWindow:    (payload)   => ipcRenderer.invoke('open-projector-window', payload),

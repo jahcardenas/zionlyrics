@@ -605,9 +605,77 @@ function openAppMenu(el, ev) {
     }
 }
 
-function checkForUpdates(el, ev) {
+async function checkForUpdates(el, ev) {
     closeAllDropdowns();
-    customAlert(setLang('str999'));
+
+    const current = HashVerify.state();
+
+    // If the startup check has not completed, perform it now.
+    if (current.status === 'unknown' || current.status === 'offline') {
+        await HashVerify.check();
+    }
+
+    const status = HashVerify.state();
+
+    if (status.status === 'installing') {
+        await customAlert('La actualización de ZionLyrics está en proceso.');
+        return;
+    }
+
+    if (status.status === 'restart-required') {
+        const restart = await customConfirm(
+            'La actualización ya está instalada. Es necesario reiniciar ZionLyrics para aplicar los cambios. ¿Deseas reiniciar ahora?'
+        );
+
+        if (restart === true) {
+            requestQuit(null, null, true);
+        }
+
+        return;
+    }
+
+    if (status.status === 'offline') {
+        await customAlert(
+            `No fue posible comprobar las actualizaciones.\n\n${status.error || ''}`
+        );
+        return;
+    }
+
+    if (status.status === 'verified') {
+        await customAlert('ZionLyrics ya está actualizado.');
+        return;
+    }
+
+    if (status.status !== 'modified') {
+        await customAlert('No fue posible determinar el estado de las actualizaciones.');
+        return;
+    }
+
+    const fileCount =
+        status.modifiedFiles.length + status.missingFiles.length;
+
+    const confirmUpdate = await customConfirm(
+        `Hay ${fileCount} archivo(s) de interfaz disponibles para actualizar. ¿Deseas descargarlos e instalarlos ahora?`
+    );
+
+    if (confirmUpdate !== true) return;
+
+    const result = await HashVerify.install();
+
+    if (!result.success) {
+        await customAlert(
+            `No se pudo completar la actualización. Los archivos anteriores se conservaron.\n\n${result.error || ''}`
+        );
+        return;
+    }
+
+    const restart = await customConfirm(
+        'La actualización se instaló correctamente. Es necesario reiniciar ZionLyrics para aplicar los cambios. ¿Deseas reiniciar ahora?'
+    );
+
+    if (restart === true) {
+        requestQuit(null, null, true);
+    }
 }
 
 async function requestQuit(el, ev, reloadOnly = false) {
@@ -1146,16 +1214,6 @@ function renderAdminLanguages() {
         const meta = document.createElement('div');
         meta.className = 'chorus-card-meta';
 
-        // Tag verde si es predeterminado
-        /*if (isDefault) {
-            const b = document.createElement('span');
-            b.className = 'monitor-type-badge';
-            b.style.background = 'rgba(22, 163, 74, 0.13)';
-            b.style.color = '#16a34a';
-            b.textContent = setLang('str265'); // "Predeterminada"
-            meta.appendChild(b);
-        }*/
-
         // Botón de fuente
         const fontBtn = document.createElement('div');
         fontBtn.className = 'code-btn code-btn-primary';
@@ -1185,21 +1243,30 @@ function renderAdminLanguages() {
         const actions = document.createElement('div');
         actions.style.cssText = 'display:flex; align-items:center; gap:8px; flex-shrink:0;';
 
-        // Lógica de los Checks
-        if (isDefault) {
-            // Check azul fijo
+        if (loc.isRemote) {
+            const downloadBtn = document.createElement('button');
+            downloadBtn.type = 'button';
+            downloadBtn.className = 'chorus-card-add';
+            downloadBtn.style.cssText = 'color: var(--text-muted); display: flex; align-items: center; padding: 4px; background: transparent !important; border: none !important; box-shadow: none !important; cursor: pointer;';
+            downloadBtn.innerHTML = '<i data-lucide="download" style="width:20px; height:20px;"></i>';
+            downloadBtn.setAttribute('data-i18n-tooltip', 'str402');
+
+            downloadBtn.onclick = async (e) => {
+                e.stopPropagation();
+                await downloadRemoteLanguage(loc);
+            };
+            actions.appendChild(downloadBtn);
+        } else if (isDefault) {
             const defaultCheck = document.createElement('div');
             defaultCheck.style.cssText = 'color: var(--active-border); display: flex; align-items: center; padding: 4px;';
             defaultCheck.innerHTML = '<i data-lucide="check-circle" style="width:22px; height:22px;"></i>';
             actions.appendChild(defaultCheck);
         } else {
-            // Check gris hover-only (sin fondo ni bordes)
             const setDefaultBtn = document.createElement('div');
             setDefaultBtn.className = 'chorus-card-add';
-            // Forzamos que el fondo sea transparente y no tenga bordes
             setDefaultBtn.style.cssText = 'color: var(--text-muted); display: flex; align-items: center; padding: 4px; background: transparent !important; border: none !important; box-shadow: none !important; cursor: pointer;';
             setDefaultBtn.innerHTML = '<i data-lucide="check-circle" style="width:22px; height:22px;"></i>';
-            setDefaultBtn.setAttribute('data-i18n-tooltip', 'str368'); // "Hacer predeterminado"
+            setDefaultBtn.setAttribute('data-i18n-tooltip', 'str368');
 
             setDefaultBtn.onclick = async (e) => {
                 e.stopPropagation();
@@ -1214,7 +1281,7 @@ function renderAdminLanguages() {
         container.appendChild(card);
     });
 
-    if (typeof createIcons === 'function') createIcons();
+    createIcons();
     applyTranslations(container);
 }
 
@@ -1335,7 +1402,19 @@ async function importLangFile() {
         }
 
         const result = await window.electronAPI.saveFile(`lang/${file.name}`, parsed);
-        
+
+        if (typeof window.electronAPI.loadLocalesSync === 'function') {
+            const rawLocales = window.electronAPI.loadLocalesSync();
+            const updatedLocales = Array.isArray(rawLocales) ? rawLocales : rawLocales?.locales;
+            if (Array.isArray(updatedLocales)) {
+                state.availableLocales = updatedLocales;
+            }
+        }
+
+        if (parsed.id === zionLyricsObj.currentLocale && typeof applyTranslations === 'function') {
+            applyTranslations();
+        }
+
         if (!result || !result.success) {
             customAlert(setLang('str813') + (result?.error || 'Unknown error'));
             return;

@@ -56,8 +56,6 @@ function initI18n() {
     applyDocumentDir();
 }
 
-// Detecta el idioma del sistema operativo a partir de navigator.language.
-// Retorna el id del locale (string) o null si no hay match.
 function detectOSLocale() {
     const nav = (navigator.language || '').toLowerCase();   // "es-mx", "en-us"
     if (!nav) return null;
@@ -102,15 +100,6 @@ function applyTranslations(root = document) {
     if (window.Tooltip?.init) Tooltip.init();
 }
 
-/*function setLocale(id) {
-    if (!state.availableLocales.some(l => l.id === id)) return;
-    zionLyricsObj.currentLocale = id;
-    applyDocumentDir();
-    applyTranslations();
-
-    // Persistir la elección
-    if (typeof saveZionLyricsObj === 'function') saveZionLyricsObj();
-}*/
 function setLocale(id) {
     if (!state.availableLocales.some(l => l.id === id)) return;
     zionLyricsObj.currentLocale = id;
@@ -118,7 +107,7 @@ function setLocale(id) {
     applyDocumentDir();
     applyTranslations();
     Fonts.applyFontVariables();
-    saveZionLyricsObj();
+    return saveZionLyricsObj();
 }
 
 function populateLocaleDropdown(selectEl) {
@@ -144,34 +133,48 @@ async function selectDefaultLanguage(localeId) {
     if (!loc) return;
 
     if (loc.isRemote) {
-        try {
-            await RemoteCatalog.downloadAndSave({
-                url: loc.downloadUrl,
-                destDir: 'lang',
-                fileName: loc.fileName || `${loc.id}.json`,
-                displayLabel: loc.label || loc.id
-            });
+        await downloadRemoteLanguage(loc);
+        if (loc.isRemote) return;
+    }
 
-            const fileRes = await window.electronAPI.loadFile(`lang/${loc.fileName || `${loc.id}.json`}`);
-            if (fileRes.success && fileRes.data && typeof fileRes.data === 'object') {
-                loc.label = fileRes.data.label || loc.label;
-                loc.dir = fileRes.data.dir || loc.dir || 'ltr';
-                loc.strings = fileRes.data.strings || {};
-                loc.isRemote = false;
-                delete loc.downloadUrl;
-            }
-        } catch (err) {
-            customAlert(`${setLang('str391')} ${err.message}`);
-            return;
+    await setLocale(loc.id);
+    renderAdminLanguages();
+    DataBinding.read('#opciones-modal', zionLyricsObj);
+}
+
+async function downloadRemoteLanguage(loc) {
+    if (!loc || !loc.isRemote || !loc.downloadUrl) return;
+
+    const fileName = loc.fileName || `${loc.id}.json`;
+    try {
+        await RemoteCatalog.downloadAndSave({
+            url: loc.downloadUrl,
+            destDir: 'lang',
+            fileName,
+            displayLabel: loc.label || loc.id
+        });
+
+        const fileRes = await window.electronAPI.loadFile(`lang/${fileName}`);
+        const data = fileRes?.data;
+        if (!fileRes?.success || !data || typeof data !== 'object' || !data.strings) {
+            throw new Error(fileRes?.error || 'Invalid locale file');
         }
-    }
 
-    setLocale(loc.id);
-    if (typeof renderAdminLanguages === 'function') {
-        renderAdminLanguages();
-    }
-    if (typeof DataBinding !== 'undefined' && typeof DataBinding.read === 'function') {
-        DataBinding.read('#opciones-modal', zionLyricsObj);
+        loc.fileName = fileName;
+        loc.label = data.label || loc.label;
+        loc.dir = data.dir || loc.dir || 'ltr';
+        loc.strings = data.strings;
+        loc.isRemote = false;
+        delete loc.downloadUrl;
+
+        if (zionLyricsObj.currentLocale === loc.id && typeof applyTranslations === 'function') {
+            applyTranslations();
+        }
+        if (typeof renderAdminLanguages === 'function') {
+            renderAdminLanguages();
+        }
+    } catch (err) {
+        customAlert(`${setLang('str391')} ${err.message}`);
     }
 }
 
@@ -184,3 +187,4 @@ window.resolveDir             = resolveDir;
 window.applyDocumentDir       = applyDocumentDir;
 window.detectOSLocale         = detectOSLocale;
 window.selectDefaultLanguage  = selectDefaultLanguage;
+window.downloadRemoteLanguage = downloadRemoteLanguage

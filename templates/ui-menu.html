@@ -8,9 +8,14 @@
                 <i data-lucide="move"></i>
                 <span data-i18n="str355">Reorganizar Layout</span>
             </div>
-            <div class="dd-item" data-callback-function="closeAllDropdowns" data-function="checkForUpdates">
+            <div class="dd-item"
+                 id="check-for-updates-menu-item"
+                 data-callback-function="closeAllDropdowns"
+                 data-function="checkForUpdates">
                 <i data-lucide="cloud-download"></i>
                 <span data-i18n="str91">Checar actualizaciones</span>
+                <span id="ui-update-badge" class="ui-update-badge" hidden></span>
+                <span id="ui-restart-badge" class="ui-restart-badge" hidden></span>
             </div>
             <div class="dd-sep"></div>
             <div class="dd-item"

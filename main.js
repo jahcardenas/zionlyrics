@@ -2,6 +2,7 @@ const { app, shell, BrowserWindow, ipcMain, screen, nativeTheme, dialog, protoco
 const projectorWindows = new Map();
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 
 const USER_DATA_DIR = app.getPath('userData');
 const BUNDLED_RESOURCES_DIR = app.isPackaged ? process.resourcesPath : __dirname;
@@ -40,6 +41,23 @@ const MIME_MAP = {
 };
 
 const ALLOWED_REMOTE_PREFIX = 'https://raw.githubusercontent.com/jahcardenas/zionlyrics/';
+const UI_MANIFEST_URL = 'https://raw.githubusercontent.com/jahcardenas/zionlyrics/main/ui-manifest.json';
+const UI_RAW_BASE = 'https://raw.githubusercontent.com/jahcardenas/zionlyrics/main/';
+const UI_UPDATE_DIRS = new Set(['js', 'css', 'templates']);
+const UI_UPDATE_IGNORED = new Set([
+    'tiptap.editor.bundle.js',
+    'tiptap.editor.bundle.js.map'
+]);
+const UI_DIRS = new Set(['css', 'js', 'templates']);
+const IGNORED_UI_FILES = new Set([
+    'tiptap.editor.bundle.js',
+    'tiptap.editor.bundle.js.map'
+]);
+const UI_MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
+const UI_MAX_FILE_BYTES = 20 * 1024 * 1024;
+const UI_MAX_TOTAL_BYTES = 100 * 1024 * 1024;
+const UI_FETCH_TIMEOUT = 30000;
+
 
 let logStream = null;
 let logFilePath = null;
@@ -164,6 +182,456 @@ function registerFileProtocolHandler() {
         console.log('[PROTO] file:// handler registered — UI served from userData');
     } catch (e) {
         console.error('[PROTO] failed to register file:// handler:', e.message);
+    }
+}
+
+function getUIFileHash(buffer) {
+    return 'sha256:' + crypto
+        .createHash('sha256')
+        .update(buffer)
+        .digest('hex');
+}
+
+function isValidUIManifest(manifest) {
+    if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+        return false;
+    }
+
+    if (!manifest.hashes ||
+        typeof manifest.hashes !== 'object' ||
+        Array.isArray(manifest.hashes)) {
+        return false;
+    }
+
+    const entries = Object.entries(manifest.hashes);
+
+    if (entries.length === 0 || entries.length > 500) return false;
+
+    for (const [relativePath, hash] of entries) {
+        const parts = relativePath.split('/');
+
+        if (parts.length !== 2) return false;
+        if (!UI_UPDATE_DIRS.has(parts[0])) return false;
+        if (!parts[1] || parts[1].startsWith('.')) return false;
+        if (path.basename(parts[1]) !== parts[1]) return false;
+        if (UI_UPDATE_IGNORED.has(parts[1])) return false;
+
+        if (typeof hash !== 'string' ||
+            !/^sha256:[a-f0-9]{64}$/i.test(hash)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+async function fetchUIManifest() {
+    const response = await fetch(UI_MANIFEST_URL, {
+        cache: 'no-store'
+    });
+
+    if (!response.ok) {
+        throw new Error(`Manifest HTTP ${response.status}`);
+    }
+
+    const manifest = await response.json();
+
+    if (!isValidUIManifest(manifest)) {
+        throw new Error('El manifiesto de interfaz no es válido.');
+    }
+
+    return manifest;
+}
+
+function compareUIFiles(manifest) {
+    const modifiedFiles = [];
+    const missingFiles = [];
+
+    for (const [relativePath, expectedHash] of Object.entries(manifest.hashes)) {
+        const localPath = getUserPath(...relativePath.split('/'));
+
+        if (!fs.existsSync(localPath)) {
+            missingFiles.push(relativePath);
+            continue;
+        }
+
+        try {
+            const localBuffer = fs.readFileSync(localPath);
+            const localHash = getUIFileHash(localBuffer);
+
+            if (localHash !== expectedHash.toLowerCase()) {
+                modifiedFiles.push(relativePath);
+            }
+        } catch (error) {
+            modifiedFiles.push(relativePath);
+        }
+    }
+
+    return {
+        modifiedFiles,
+        missingFiles,
+        filesToUpdate: [...modifiedFiles, ...missingFiles]
+    };
+}
+
+function validateUIRelativePath(relPath) {
+    if (typeof relPath !== 'string') return false;
+
+    // Only one file level inside css/, js/ or templates/.
+    const match = /^(css|js|templates)\/([^/\\]+)$/.exec(relPath);
+    if (!match) return false;
+
+    const fileName = match[2];
+
+    if (
+        !fileName ||
+        fileName.startsWith('.') ||
+        fileName === '..' ||
+        fileName.includes('..') ||
+        /[<>:"|?*\x00-\x1F]/.test(fileName) ||
+        IGNORED_UI_FILES.has(fileName)
+    ) {
+        return false;
+    }
+
+    return true;
+}
+
+function validateUIManifest(manifest) {
+    if (
+        !manifest ||
+        typeof manifest !== 'object' ||
+        Array.isArray(manifest) ||
+        !manifest.hashes ||
+        typeof manifest.hashes !== 'object' ||
+        Array.isArray(manifest.hashes)
+    ) {
+        throw new Error('Invalid UI manifest structure.');
+    }
+
+    const entries = Object.entries(manifest.hashes);
+
+    if (entries.length > 5000) {
+        throw new Error('UI manifest contains too many files.');
+    }
+
+    for (const [relPath, hash] of entries) {
+        if (!validateUIRelativePath(relPath)) {
+            throw new Error(`Invalid UI manifest path: ${relPath}`);
+        }
+
+        if (
+            typeof hash !== 'string' ||
+            !/^sha256:[a-f0-9]{64}$/i.test(hash)
+        ) {
+            throw new Error(`Invalid SHA-256 hash: ${relPath}`);
+        }
+    }
+
+    if (
+        manifest.fileCount !== undefined &&
+        manifest.fileCount !== entries.length
+    ) {
+        throw new Error('UI manifest file count mismatch.');
+    }
+
+    return manifest.hashes;
+}
+
+async function fetchUIResource(url, maxBytes) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), UI_FETCH_TIMEOUT);
+
+    try {
+        const response = await fetch(url, {
+            cache: 'no-store',
+            signal: controller.signal
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        // Prevent redirects outside the trusted raw GitHub repository.
+        if (
+            typeof response.url !== 'string' ||
+            !response.url.startsWith(
+                'https://raw.githubusercontent.com/jahcardenas/zionlyrics/'
+            )
+        ) {
+            throw new Error('Unexpected download destination.');
+        }
+
+        const contentLength = Number(response.headers.get('content-length'));
+
+        if (contentLength > maxBytes) {
+            throw new Error('Downloaded resource exceeds size limit.');
+        }
+
+        const buffer = Buffer.from(await response.arrayBuffer());
+
+        if (buffer.length > maxBytes) {
+            throw new Error('Downloaded resource exceeds size limit.');
+        }
+
+        return buffer;
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+
+async function fetchUIManifest() {
+    const buffer = await fetchUIResource(
+        UI_MANIFEST_URL,
+        UI_MAX_MANIFEST_BYTES
+    );
+
+    let manifest;
+
+    try {
+        manifest = JSON.parse(buffer.toString('utf8'));
+    } catch {
+        throw new Error('Invalid UI manifest JSON.');
+    }
+
+    validateUIManifest(manifest);
+
+    return manifest;
+}
+
+function getUIFileHash(buffer) {
+    return 'sha256:' +
+        crypto.createHash('sha256').update(buffer).digest('hex');
+}
+
+function getLocalUIHashes() {
+    const hashes = {};
+
+    for (const dirName of UI_DIRS) {
+        const dirPath = path.join(USER_DATA_DIR, dirName);
+
+        if (!fs.existsSync(dirPath)) continue;
+
+        const dirStat = fs.lstatSync(dirPath);
+
+        if (!dirStat.isDirectory() || dirStat.isSymbolicLink()) {
+            throw new Error(`Invalid UI directory: ${dirName}`);
+        }
+
+        for (const entry of fs.readdirSync(dirPath, {
+            withFileTypes: true
+        })) {
+            if (!entry.isFile()) continue;
+            if (entry.name.startsWith('.')) continue;
+            if (IGNORED_UI_FILES.has(entry.name)) continue;
+
+            const relPath = `${dirName}/${entry.name}`;
+            const fullPath = path.join(dirPath, entry.name);
+            const buffer = fs.readFileSync(fullPath);
+
+            hashes[relPath] = getUIFileHash(buffer);
+        }
+    }
+
+    return hashes;
+}
+
+function compareUIHashes(localHashes, remoteHashes) {
+    const modified = [];
+    const missing = [];
+    const extra = [];
+
+    for (const [relPath, remoteHash] of Object.entries(remoteHashes)) {
+        if (!localHashes[relPath]) {
+            missing.push(relPath);
+        } else if (localHashes[relPath] !== remoteHash) {
+            modified.push(relPath);
+        }
+    }
+
+    for (const relPath of Object.keys(localHashes)) {
+        if (!Object.prototype.hasOwnProperty.call(remoteHashes, relPath)) {
+            extra.push(relPath);
+        }
+    }
+
+    return { modified, missing, extra };
+}
+
+async function checkUIUpdatesInternal() {
+    const [manifest, localHashes] = await Promise.all([
+        fetchUIManifest(),
+        Promise.resolve().then(getLocalUIHashes)
+    ]);
+
+    const diff = compareUIHashes(localHashes, manifest.hashes);
+
+    return {
+        success: true,
+        status: diff.modified.length || diff.missing.length
+            ? 'modified'
+            : 'verified',
+        uiVersion: manifest.uiVersion || null,
+        fileCount: Object.keys(manifest.hashes).length,
+        modifiedFiles: diff.modified,
+        missingFiles: diff.missing,
+        extraFiles: diff.extra
+    };
+}
+
+async function installUIUpdatesInternal() {
+    const manifest = await fetchUIManifest();
+    const localHashes = getLocalUIHashes();
+
+    const diff = compareUIHashes(localHashes, manifest.hashes);
+    const filesToInstall = [...diff.modified, ...diff.missing];
+
+    if (filesToInstall.length === 0) {
+        return {
+            success: true,
+            status: 'verified',
+            uiVersion: manifest.uiVersion || null,
+            installedFiles: []
+        };
+    }
+
+    const tempRoot = fs.mkdtempSync(
+        path.join(USER_DATA_DIR, '.ui-update-')
+    );
+
+    const downloadRoot = path.join(tempRoot, 'download');
+    const backupRoot = path.join(tempRoot, 'backup');
+
+    fs.mkdirSync(downloadRoot, { recursive: true });
+    fs.mkdirSync(backupRoot, { recursive: true });
+
+    const downloaded = [];
+    const installed = [];
+
+    try {
+        // ---------- 1. Download and verify EVERYTHING ----------
+        let totalBytes = 0;
+
+        for (const relPath of filesToInstall) {
+            if (!validateUIRelativePath(relPath)) {
+                throw new Error(`Invalid UI path: ${relPath}`);
+            }
+
+            const encodedPath = relPath
+                .split('/')
+                .map(encodeURIComponent)
+                .join('/');
+
+            const url =
+                `https://raw.githubusercontent.com/jahcardenas/zionlyrics/main/${encodedPath}`;
+
+            const buffer = await fetchUIResource(url, UI_MAX_FILE_BYTES);
+
+            totalBytes += buffer.length;
+
+            if (totalBytes > UI_MAX_TOTAL_BYTES) {
+                throw new Error('Total UI update exceeds size limit.');
+            }
+
+            const expectedHash = manifest.hashes[relPath];
+            const actualHash = getUIFileHash(buffer);
+
+            if (actualHash !== expectedHash) {
+                throw new Error(`SHA-256 verification failed: ${relPath}`);
+            }
+
+            const tempPath = path.join(downloadRoot, ...relPath.split('/'));
+
+            fs.mkdirSync(path.dirname(tempPath), { recursive: true });
+            fs.writeFileSync(tempPath, buffer, { flag: 'wx' });
+
+            downloaded.push({
+                relPath,
+                tempPath
+            });
+        }
+
+        // ---------- 2. Install with backups ----------
+        for (const item of downloaded) {
+            const relParts = item.relPath.split('/');
+            const targetPath = path.join(USER_DATA_DIR, ...relParts);
+            const backupPath = path.join(backupRoot, ...relParts);
+
+            const targetDir = path.dirname(targetPath);
+
+            fs.mkdirSync(targetDir, { recursive: true });
+
+            let hadOriginal = false;
+
+            if (fs.existsSync(targetPath)) {
+                const stat = fs.lstatSync(targetPath);
+
+                if (!stat.isFile() || stat.isSymbolicLink()) {
+                    throw new Error(`Invalid existing UI file: ${item.relPath}`);
+                }
+
+                fs.mkdirSync(path.dirname(backupPath), {
+                    recursive: true
+                });
+
+                fs.renameSync(targetPath, backupPath);
+                hadOriginal = true;
+            }
+
+            const record = {
+                targetPath,
+                backupPath,
+                hadOriginal,
+                newFileInstalled: false
+            };
+
+            installed.push(record);
+
+            fs.renameSync(item.tempPath, targetPath);
+            record.newFileInstalled = true;
+        }
+
+        // All files installed successfully.
+        fs.rmSync(tempRoot, { recursive: true, force: true });
+
+        return {
+            success: true,
+            status: 'restart-required',
+            uiVersion: manifest.uiVersion || null,
+            installedFiles: filesToInstall
+        };
+
+    } catch (error) {
+        // ---------- 3. Rollback in reverse order ----------
+        const rollbackErrors = [];
+
+        for (const record of installed.reverse()) {
+            try {
+                if (record.newFileInstalled && fs.existsSync(record.targetPath)) {
+                    fs.rmSync(record.targetPath, { force: true });
+                }
+
+                if (record.hadOriginal && fs.existsSync(record.backupPath)) {
+                    fs.renameSync(record.backupPath, record.targetPath);
+                }
+            } catch (rollbackError) {
+                rollbackErrors.push(rollbackError.message);
+            }
+        }
+
+        // Keep backups if rollback itself failed.
+        if (rollbackErrors.length === 0) {
+            fs.rmSync(tempRoot, { recursive: true, force: true });
+        }
+
+        if (rollbackErrors.length) {
+            throw new Error(
+                `${error.message}. Rollback errors: ${rollbackErrors.join('; ')}. ` +
+                `Recovery files preserved at: ${tempRoot}`
+            );
+        }
+
+        throw error;
     }
 }
 
@@ -572,6 +1040,36 @@ ipcMain.handle('open-external', (event, url) => {
     return { success: true };
 });
 
+// IPC para consultar actualizaciones de la interfaz
+ipcMain.handle('check-ui-updates', async () => {
+    try {
+        return await checkUIUpdatesInternal();
+    } catch (error) {
+        console.error('[UI Update] Check failed:', error);
+
+        return {
+            success: false,
+            status: 'offline',
+            error: error.message
+        };
+    }
+});
+
+// IPC para descargar, verificar e instalar actualizaciones de interfaz
+ipcMain.handle('install-ui-updates', async () => {
+    try {
+        return await installUIUpdatesInternal();
+    } catch (error) {
+        console.error('[UI Update] Installation failed:', error);
+
+        return {
+            success: false,
+            status: 'modified',
+            error: error.message
+        };
+    }
+});
+
 // IPC para leer los archivos de la carpeta json/
 ipcMain.handle('load-bibles', () => {
     const jsonDir = getUserPath('json');
@@ -969,6 +1467,10 @@ ipcMain.on('window-maximize', () => {
     } else {
         mainWindow.maximize();
     }
+});
+
+ipcMain.handle('window-is-maximized', () => {
+    return mainWindow && !mainWindow.isDestroyed() ? mainWindow.isMaximized() : false;
 });
 
 ipcMain.on('window-close', () => {

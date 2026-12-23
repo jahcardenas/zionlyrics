@@ -1002,7 +1002,7 @@ async function importBibles() {
             }
         }
 
-        state.dataSource.bibles.push(...toImport);
+        // state.dataSource.bibles.push(...toImport); <-- Causa duplicidad de biblias en memoria
 
         _bibleAdminSelectedIdx.clear();
         renderAdminBibles();
@@ -1185,7 +1185,7 @@ function renderAdminBibles() {
         if (b.isRemote) {
             const downloadBtn = document.createElement('div');
             downloadBtn.className = 'code-btn code-btn-primary chorus-card-add';
-            downloadBtn.innerHTML = '<span data-i18n="str388">Descargar</span>'; // ajusta clave i18n si usas otra
+            downloadBtn.innerHTML = '<span data-i18n="str402">Descargar</span>';
             downloadBtn.onclick = async (e) => {
                 e.stopPropagation();
                 await downloadBibleFromCatalog(b);
@@ -1232,22 +1232,21 @@ function renderAdminBibles() {
         container.appendChild(card);
     });
 
-    if (typeof createIcons === 'function') createIcons();
+    createIcons();
     applyTranslations(container);
 }
 
 async function setDefaultBible(bibleName) {
-    if (bibleName === zionLyricsObj.bibleVersion) return;
+    if (!bibleName) return;
 
     const newDefault = state.dataSource.bibles.find(b => b.bible === bibleName);
     const oldDefault = state.dataSource.bibles.find(b => b.bible === zionLyricsObj.bibleVersion);
-
     if (!newDefault) return;
 
-    // Si la Biblia es remota, descargarla primero a /json
+    // 1. Si es remota, descargar primero a /json
     if (newDefault.isRemote) {
         try {
-            await RemoteCatalog.downloadAndSave({
+            await window.RemoteCatalog.downloadAndSave({
                 url: newDefault.downloadUrl,
                 destDir: 'json',
                 fileName: newDefault.filename,
@@ -1261,12 +1260,13 @@ async function setDefaultBible(bibleName) {
         }
     }
 
-    // 1. Si la nueva biblia es un cascarón (no tiene libros), la cargamos de disco
-    if (!newDefault.books || newDefault.books.length === 0) {
+    // 2. Leer de disco y poner libros en memoria si es cascarón
+    if (!Array.isArray(newDefault.books) || newDefault.books.length === 0) {
+        const fileName = newDefault.filename || ((newDefault.abbrev || newDefault.bible) + '.json');
         debugLog('BIBLE', `Loading books for new default: ${newDefault.bible}`);
-        const loaded = await loadBibleFromDisk(newDefault.filename);
-        
-        if (loaded) {
+        const loaded = await loadBibleFromDisk(fileName);
+        if (loaded && Array.isArray(loaded.books) && loaded.books.length > 0) {
+            newDefault.filename = fileName;
             newDefault.books = loaded.books;
         } else {
             customAlert(setLang('str802').replace('{n}', 'No se pudo cargar la biblia desde el disco.'));
@@ -1274,45 +1274,54 @@ async function setDefaultBible(bibleName) {
         }
     }
 
-    // 2. Vaciar los libros de la biblia que antes era la predeterminada (liberar memoria)
-    if (oldDefault) {
+    // 3. Liberar libros de la biblia anterior (si es distinta)
+    if (oldDefault && oldDefault !== newDefault) {
         debugLog('BIBLE', `Unloading books from previous default: ${oldDefault.bible}`);
         oldDefault.books = [];
     }
 
-    // 3. Guardar el cambio y re-renderizar
+    // 4. Sincronizar versión activa y persistir
     zionLyricsObj.bibleVersion = bibleName;
+    if (state?.settings) state.settings.bibleVersion = bibleName;
     await saveZionLyricsObj();
-    
-    // Refrescar UI
-    renderAdminBibles();
-    DataBinding.read('#opciones-modal', zionLyricsObj);
 
-    // Refrescar el buscador de biblias si está abierto
-    if (typeof initBiblePicker === 'function') {
+    // 5. Refrescar admin, picker y columna de versículos si aplica
+    renderAdminBibles();
+    if (typeof DataBinding !== 'undefined' && $('opciones-modal')) {
+        DataBinding.read('#opciones-modal', zionLyricsObj);
+    }
+    if (typeof initBiblePicker === 'function' && window.ModalManager?.isOpen?.('agregar-biblia-modal')) {
         initBiblePicker();
+    }
+    if (state.selectedBible) {
+        renderVerses();
     }
 }
 
 async function downloadBibleFromCatalog(bible) {
     if (!bible || !bible.isRemote) return;
     try {
+        const fileName = bible.filename || ((bible.abbrev || bible.bible) + '.json');
         await window.RemoteCatalog.downloadAndSave({
             url: bible.downloadUrl,
             destDir: 'json',
-            fileName: bible.filename,
+            fileName,
             displayLabel: bible.bible
         });
 
+        bible.filename = fileName;
         bible.isRemote = false;
         delete bible.downloadUrl;
 
-        const loaded = await loadBibleFromDisk(bible.filename);
-        if (loaded) {
+        const loaded = await loadBibleFromDisk(fileName);
+        if (loaded && Array.isArray(loaded.books)) {
             bible.books = loaded.books;
         }
 
         renderAdminBibles();
+        if (zionLyricsObj.bibleVersion === bible.bible && typeof initBiblePicker === 'function') {
+            initBiblePicker();
+        }
     } catch (err) {
         customAlert(`${setLang('str387')} ${err.message}`);
     }
