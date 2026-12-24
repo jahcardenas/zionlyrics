@@ -1,7 +1,7 @@
 {
   "uiVersion": "3.0.0",
   "bundleVersion": "3.0.0",
-  "generatedAt": "2026-12-23T16:23:19.075Z",
+  "generatedAt": "2026-12-24T19:25:21.821Z",
   "fileCount": 83,
   "hashes": {
     "css/add-chorus-card.css": "sha256:5e9fe4cb722bfa317ac7a6d90c2ba048c3fb6b48991bcd85ce43b4bec3e424f0",
@@ -56,7 +56,7 @@
     "js/multi-picker.js": "sha256:935c9af2810ea3b09cfe52828b9c9ab7f5e8845395ef53bd0bdbb81f0855ba02",
     "js/popover.js": "sha256:b374464e8ebb1ef142f339c74b9a483c4674d8ab24cddaeb8c13f1d4ea6e2820",
     "js/position-picker.js": "sha256:d582c93a51006db39bb8097618af239f1fbc10b12504e6c029a56b28b7b7d8e8",
-    "js/remote-catalog.js": "sha256:c7986686cc42d77479d478badd39e8525140ce37bc219cf83a3b51251c9bb074",
+    "js/remote-catalog.js": "sha256:c1d771bab1f294aef4eaaf82977ea3de616480ec0e5f11ae6c7df5cd2523bbbf",
     "js/rend-icon.js": "sha256:fff6c521466dfc62f89997bd37a510b23cc9df993f0e721776b94cde2fa26411",
     "js/rend-modal.js": "sha256:2501ffdcbce18dbaaa4a9cab9c9bbbbc7affc8461399b7a33867a025f5818500",
     "js/rend-picker.js": "sha256:0ded4783a1c48650891f5981ca9f2b289a1fa52af54ab13f4440ba650f86fbf9",
@@ -68,7 +68,7 @@
     "js/submenu.js": "sha256:bc8211920b8ea580da20d2c929e23a561ebd127091e9e18cafc106ac39001197",
     "js/thumb.js": "sha256:80e99f2d5f3144c305c2f249195b8800dfc2895ea8cfcdd0e156c1691e739bb2",
     "js/tiptap.js": "sha256:c5b6d4fb3a602e41dfe8b0efccc33747b0fbe7a5a81d10ec5f2fb85777e7b8ee",
-    "js/utils.js": "sha256:a97d99da1479c8ed7237a4dc7d929bbe2ff75380ab9549b68d92384897e2b3c1",
+    "js/utils.js": "sha256:44dacb79e3bbc7265121e7914e3d3dcb81258c399259f6027228cc1ff597c6a6",
     "js/visor-panel-fit.js": "sha256:d5d541d6c45d078514e4370b858a89061c2d3cecce70828543145d253a1de02a",
     "js/visor.js": "sha256:8f45ccfd914f7b7f1b4088fa0372b366f7a1717dc0d9963c4e3681e2b1a40b55",
     "js/wordy.js": "sha256:711b6aab73d450da9a85bb45c7f4717f3a681b5878d73d3125ec4d3167724e4d",
