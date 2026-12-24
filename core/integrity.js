@@ -141,7 +141,7 @@
         const restartBadge = document.getElementById('ui-restart-badge');
 
         if (updateBadge) {
-            updateBadge.hidden = state.status !== 'modified';
+            updateBadge.hidden = state.status !== 'available';
         }
 
         if (restartBadge) {

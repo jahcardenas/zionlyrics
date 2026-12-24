@@ -945,7 +945,7 @@ async function populateAboutModal() {
 
     // Links
     const links = {
-        license:    info.license ? `https://polyformproject.org/licenses/noncommercial/1.0.0` : null,
+        license:    info.license ? `https://www.gnu.org/licenses/agpl-3.0.html` : null,
         repository: info.repository && info.repository.url ? info.repository.url.replace(/\.git$/, '') : null,
         bugs:       info.bugs && info.bugs.url ? info.bugs.url : null,
         funding:    info.funding && info.funding.url ? info.funding.url : null

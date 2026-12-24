@@ -42,12 +42,6 @@ const MIME_MAP = {
 
 const ALLOWED_REMOTE_PREFIX = 'https://raw.githubusercontent.com/jahcardenas/zionlyrics/';
 const UI_MANIFEST_URL = 'https://raw.githubusercontent.com/jahcardenas/zionlyrics/main/ui-manifest.json';
-const UI_RAW_BASE = 'https://raw.githubusercontent.com/jahcardenas/zionlyrics/main/';
-const UI_UPDATE_DIRS = new Set(['js', 'css', 'templates']);
-const UI_UPDATE_IGNORED = new Set([
-    'tiptap.editor.bundle.js',
-    'tiptap.editor.bundle.js.map'
-]);
 const UI_DIRS = new Set(['css', 'js', 'templates']);
 const IGNORED_UI_FILES = new Set([
     'tiptap.editor.bundle.js',
@@ -183,95 +177,6 @@ function registerFileProtocolHandler() {
     } catch (e) {
         console.error('[PROTO] failed to register file:// handler:', e.message);
     }
-}
-
-function getUIFileHash(buffer) {
-    return 'sha256:' + crypto
-        .createHash('sha256')
-        .update(buffer)
-        .digest('hex');
-}
-
-function isValidUIManifest(manifest) {
-    if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
-        return false;
-    }
-
-    if (!manifest.hashes ||
-        typeof manifest.hashes !== 'object' ||
-        Array.isArray(manifest.hashes)) {
-        return false;
-    }
-
-    const entries = Object.entries(manifest.hashes);
-
-    if (entries.length === 0 || entries.length > 500) return false;
-
-    for (const [relativePath, hash] of entries) {
-        const parts = relativePath.split('/');
-
-        if (parts.length !== 2) return false;
-        if (!UI_UPDATE_DIRS.has(parts[0])) return false;
-        if (!parts[1] || parts[1].startsWith('.')) return false;
-        if (path.basename(parts[1]) !== parts[1]) return false;
-        if (UI_UPDATE_IGNORED.has(parts[1])) return false;
-
-        if (typeof hash !== 'string' ||
-            !/^sha256:[a-f0-9]{64}$/i.test(hash)) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-async function fetchUIManifest() {
-    const response = await fetch(UI_MANIFEST_URL, {
-        cache: 'no-store'
-    });
-
-    if (!response.ok) {
-        throw new Error(`Manifest HTTP ${response.status}`);
-    }
-
-    const manifest = await response.json();
-
-    if (!isValidUIManifest(manifest)) {
-        throw new Error('El manifiesto de interfaz no es válido.');
-    }
-
-    return manifest;
-}
-
-function compareUIFiles(manifest) {
-    const modifiedFiles = [];
-    const missingFiles = [];
-
-    for (const [relativePath, expectedHash] of Object.entries(manifest.hashes)) {
-        const localPath = getUserPath(...relativePath.split('/'));
-
-        if (!fs.existsSync(localPath)) {
-            missingFiles.push(relativePath);
-            continue;
-        }
-
-        try {
-            const localBuffer = fs.readFileSync(localPath);
-            const localHash = getUIFileHash(localBuffer);
-
-            if (localHash !== expectedHash.toLowerCase()) {
-                modifiedFiles.push(relativePath);
-            }
-        } catch (error) {
-            modifiedFiles.push(relativePath);
-        }
-    }
-
-    return {
-        modifiedFiles,
-        missingFiles,
-        filesToUpdate: [...modifiedFiles, ...missingFiles]
-    };
 }
 
 function validateUIRelativePath(relPath) {

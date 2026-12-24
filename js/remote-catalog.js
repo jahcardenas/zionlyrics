@@ -9,6 +9,7 @@
     const CATALOG_URL = `${RAW_BASE}/catalog.json`;
 
     let _remoteTreeCache = null;
+    let _remoteTreePromise = null;
 
     function formatBytes(bytes) {
         if (!bytes) return '0 KB';
@@ -161,32 +162,39 @@
 
     async function fetchRemoteTreeFiles() {
         if (_remoteTreeCache) return _remoteTreeCache;
+        if (_remoteTreePromise) return _remoteTreePromise;
 
-        try {
-            const res = await fetch(TREE_API, {
-                headers: { 'Accept': 'application/vnd.github+json' },
-                cache: 'no-store'
-            });
-            if (!res.ok) return null;
+        _remoteTreePromise = (async () => {
+            try {
+                const res = await fetch(TREE_API, {
+                    headers: { 'Accept': 'application/vnd.github+json' },
+                    cache: 'no-store'
+                });
+                if (!res.ok) return null;
 
-            const data = await res.json();
-            const byDir = new Map();
+                const data = await res.json();
+                const byDir = new Map();
 
-            for (const item of (data.tree || [])) {
-                if (item.type !== 'blob' || !item.path.includes('/')) continue;
-                const slashIdx = item.path.indexOf('/');
-                const dir = item.path.slice(0, slashIdx);
-                const name = item.path.slice(slashIdx + 1).split('/').pop().toLowerCase();
+                for (const item of (data.tree || [])) {
+                    if (item.type !== 'blob' || !item.path.includes('/')) continue;
+                    const slashIdx = item.path.indexOf('/');
+                    const dir = item.path.slice(0, slashIdx);
+                    const name = item.path.slice(slashIdx + 1).split('/').pop().toLowerCase();
 
-                if (!byDir.has(dir)) byDir.set(dir, new Set());
-                byDir.get(dir).add(name);
+                    if (!byDir.has(dir)) byDir.set(dir, new Set());
+                    byDir.get(dir).add(name);
+                }
+
+                _remoteTreeCache = byDir;
+                return byDir;
+            } catch (_) {
+                return null;
+            } finally {
+                _remoteTreePromise = null;
             }
+        })();
 
-            _remoteTreeCache = byDir;
-            return byDir;
-        } catch (_) {
-            return null;
-        }
+        return _remoteTreePromise;
     }
 
     async function filterExistingRemoteEntries(entries, {
