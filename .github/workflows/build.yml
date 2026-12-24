@@ -46,6 +46,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Validate version matches tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "$PKG_VERSION" ]; then
+            echo "ERROR: Tag '$TAG' != package.json version '$PKG_VERSION'"
+            exit 1
+          fi
+
+          MANIFEST_VERSION=$(node -p "require('./ui-manifest.json').uiVersion")
+          if [ "$PKG_VERSION" != "$MANIFEST_VERSION" ]; then
+            echo "ERROR: ui-manifest.json uiVersion ($MANIFEST_VERSION) != package.json ($PKG_VERSION)"
+            echo "Corré 'npm run release' en vez de crear el tag a mano."
+            exit 1
+          fi
+
       - name: Keep only Spanish and English JSONs for packaging
         shell: bash
         run: |

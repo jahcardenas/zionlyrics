@@ -1,12 +1,15 @@
 {
   "name": "zionlyrics",
-  "version": "3.0.0",
+  "version": "3.0.5",
   "description": "",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "build:tiptap": "esbuild js/tiptap.js --bundle --format=esm --outfile=js/tiptap.editor.bundle.js --sourcemap",
     "manifest": "node core/ui-manifest.js",
+    "release": "node core/release.js",
+    "release:minor": "node core/release.js minor",
+    "release:major": "node core/release.js major",
     "dist:mac": "npm run build:tiptap && electron-builder --mac",
     "dist:win": "npm run build:tiptap && electron-builder --win",
     "dist:linux": "npm run build:tiptap && electron-builder --linux",
@@ -83,7 +86,8 @@
       "!css/**",
       "!js/**",
       "!templates/**",
-      "!core/ui-manifest.js"
+      "!core/ui-manifest.js",
+      "!core/release.js"
     ],
     "extraResources": [
       {
