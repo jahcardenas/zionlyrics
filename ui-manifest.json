@@ -1,7 +1,7 @@
 {
-  "uiVersion": "3.0.0",
-  "bundleVersion": "3.0.0",
-  "generatedAt": "2026-12-24T21:03:42.015Z",
+  "uiVersion": "3.0.5",
+  "bundleVersion": "3.0.5",
+  "generatedAt": "2026-12-24T21:48:11.294Z",
   "fileCount": 83,
   "hashes": {
     "css/add-chorus-card.css": "sha256:5e9fe4cb722bfa317ac7a6d90c2ba048c3fb6b48991bcd85ce43b4bec3e424f0",
