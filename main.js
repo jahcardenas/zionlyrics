@@ -380,7 +380,8 @@ async function checkUIUpdatesInternal() {
         fileCount: Object.keys(manifest.hashes).length,
         modifiedFiles: diff.modified,
         missingFiles: diff.missing,
-        extraFiles: diff.extra
+        extraFiles: diff.extra,
+        filesToUpdate: [...diff.modified, ...diff.missing]
     };
 }
 

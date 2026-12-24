@@ -646,7 +646,7 @@ async function checkForUpdates(el, ev) {
         return;
     }
 
-    if (status.status !== 'modified') {
+    if (status.status !== 'available') {
         await customAlert('No fue posible determinar el estado de las actualizaciones.');
         return;
     }

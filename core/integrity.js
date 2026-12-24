@@ -48,15 +48,18 @@
                 return { ..._state };
             }
 
-            const hasUpdates = result.filesToUpdate.length > 0;
+            const filesToUpdate = Array.isArray(result.filesToUpdate)
+                ? result.filesToUpdate
+                : [...(result.modifiedFiles || []), ...(result.missingFiles || [])];
+            const hasUpdates = filesToUpdate.length > 0;
 
             setState({
                 status: hasUpdates ? 'available' : 'verified',
                 localVersion: null,
                 remoteVersion: result.uiVersion,
-                modifiedFiles: result.modifiedFiles,
-                missingFiles: result.missingFiles,
-                filesToUpdate: result.filesToUpdate,
+                modifiedFiles: result.modifiedFiles || [],
+                missingFiles: result.missingFiles || [],
+                filesToUpdate,
                 error: null
             });
 

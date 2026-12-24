@@ -1,7 +1,7 @@
 {
   "uiVersion": "3.0.0",
   "bundleVersion": "3.0.0",
-  "generatedAt": "2026-12-24T19:35:49.003Z",
+  "generatedAt": "2026-12-24T21:03:42.015Z",
   "fileCount": 83,
   "hashes": {
     "css/add-chorus-card.css": "sha256:5e9fe4cb722bfa317ac7a6d90c2ba048c3fb6b48991bcd85ce43b4bec3e424f0",
@@ -68,7 +68,7 @@
     "js/submenu.js": "sha256:bc8211920b8ea580da20d2c929e23a561ebd127091e9e18cafc106ac39001197",
     "js/thumb.js": "sha256:80e99f2d5f3144c305c2f249195b8800dfc2895ea8cfcdd0e156c1691e739bb2",
     "js/tiptap.js": "sha256:c5b6d4fb3a602e41dfe8b0efccc33747b0fbe7a5a81d10ec5f2fb85777e7b8ee",
-    "js/utils.js": "sha256:44dacb79e3bbc7265121e7914e3d3dcb81258c399259f6027228cc1ff597c6a6",
+    "js/utils.js": "sha256:217728d3569c8decd5798c9b2e367e3ce8ff32218c503e931eeb396079af3d40",
     "js/visor-panel-fit.js": "sha256:d5d541d6c45d078514e4370b858a89061c2d3cecce70828543145d253a1de02a",
     "js/visor.js": "sha256:8f45ccfd914f7b7f1b4088fa0372b366f7a1717dc0d9963c4e3681e2b1a40b55",
     "js/wordy.js": "sha256:711b6aab73d450da9a85bb45c7f4717f3a681b5878d73d3125ec4d3167724e4d",
