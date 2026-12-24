@@ -1,6 +1,6 @@
 {
   "name": "zionlyrics",
-  "version": "3.0.5",
+  "version": "3.0.6",
   "description": "",
   "main": "main.js",
   "scripts": {
@@ -62,7 +62,7 @@
     "esbuild@0.28.2": true,
     "electron-winstaller": true
   },
-"build": {
+  "build": {
     "appId": "com.jahcardenas.zionlyrics",
     "productName": "ZionLyrics",
     "directories": {
@@ -93,43 +93,61 @@
       {
         "from": "lang",
         "to": "lang",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       },
       {
         "from": "json",
         "to": "json",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       },
       {
         "from": "fonts",
         "to": "fonts",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       },
       {
         "from": "media",
         "to": "media",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       },
       {
         "from": "css",
         "to": "css",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       },
       {
         "from": "js",
         "to": "js",
-        "filter": ["**/*", "!*.map"]
+        "filter": [
+          "**/*",
+          "!*.map"
+        ]
       },
       {
         "from": "templates",
         "to": "templates",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "mac": {
       "icon": "icon.png",
       "category": "public.app-category.productivity",
-      "target": ["dmg", "zip"]
+      "target": [
+        "dmg",
+        "zip"
+      ]
     },
     "dmg": {
       "sign": false,
@@ -152,12 +170,17 @@
     },
     "win": {
       "icon": "icon-win.png",
-      "target": ["nsis"]
+      "target": [
+        "nsis"
+      ]
     },
     "linux": {
       "icon": "icon-win.png",
       "category": "Utility",
-      "target": ["AppImage", "deb"]
+      "target": [
+        "AppImage",
+        "deb"
+      ]
     }
   }
 }
