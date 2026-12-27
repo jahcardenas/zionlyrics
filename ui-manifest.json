@@ -1,7 +1,7 @@
 {
   "uiVersion": "3.0.8",
   "bundleVersion": "3.0.8",
-  "generatedAt": "2026-12-27T03:13:49.286Z",
+  "generatedAt": "2026-12-27T04:18:11.559Z",
   "fileCount": 117,
   "hashes": {
     "css/add-chorus-card.css": "sha256:5e9fe4cb722bfa317ac7a6d90c2ba048c3fb6b48991bcd85ce43b4bec3e424f0",
@@ -45,7 +45,7 @@
     "js/databind.js": "sha256:bb0248dd2b56321dc318b2e62802184974da64c3df5ab4daa0b00fbd3cf7c821",
     "js/debug.js": "sha256:a8ae987a93d27cf2d5918b96aed4f6d826af0177d379ad7eef84532ef6d7ed09",
     "js/displays.js": "sha256:7717d9c8dd2993eed7103867aaad1986fdb7bee9b5c8030c6c6b9f50969cbe86",
-    "js/events.js": "sha256:14b42f24eebbd1ff852e7c3c5c2a199d68a29db626d470a83a114209f887d525",
+    "js/events.js": "sha256:20163ab49626088c0f970bf7653aadb3cd72607f1ac46ee71a52ae10ee222e2e",
     "js/font.js": "sha256:bd7ec159930e698f7640a76beaea3ec04838f3f37ee9fa5be5f4c1cf144a7ef8",
     "js/i18n.js": "sha256:4f80ce86f1ea6c410af4fb584f98a13a5d3074f49f276a6c1cec9f327e353936",
     "js/layer.js": "sha256:6a90c0a83aeb8d266d32739cdfbbae99a36857a3176a50b85be6a016ecee10be",
