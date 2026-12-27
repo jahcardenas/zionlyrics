@@ -84,7 +84,7 @@ function seedUserDirectories() {
 }
 
 function seedUIAssets() {
-    const UI_DIRS = ['css', 'js', 'templates'];
+    const UI_DIRS = ['css', 'js', 'templates', 'lang'];
     const VERSION_FILE = getUserPath('.ui-version');
     const currentVersion = packageJson.version || '0.0.0';
 
