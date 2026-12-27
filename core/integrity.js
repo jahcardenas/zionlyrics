@@ -13,33 +13,71 @@
     };
 
     const _listeners = new Set();
+    let _changelogShown = false;
 
     async function showPendingChangelogIfAny() {
+        if (_changelogShown) return;
         try {
             const res = await window.electronAPI.getPendingChangelog();
             const pending = res?.pending;
             if (!pending || !Array.isArray(pending.changes) || pending.changes.length === 0) return;
 
-            const escape = (s) => String(s).replace(/[&<>"']/g, c => ({
+            _changelogShown = true;
+
+            // Clear BEFORE showing: si el usuario cierra con Esc/overlay, no vuelve a aparecer
+            // en el próximo boot. Evita re-show loop.
+            await window.electronAPI.clearPendingChangelog();
+
+            const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             })[c]);
 
+            const items = pending.changes.map(c => `<li>${escapeHtml(c)}</li>`).join('');
+
             const html = `
                 <div style="text-align: left; font-family: var(--font-ui); max-width: 520px;">
-                    <div style="font-size: 18px; font-weight: 600; margin-bottom: 4px;">
-                        ${escape(setLang('str416'))}
+                    <div style="font-size: 17px; font-weight: 600; margin-bottom: 4px;">
+                        ${escapeHtml(setLang('str416'))}
                     </div>
-                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
-                        ZionLyrics ${escape(pending.version)}
+                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+                        ZionLyrics ${escapeHtml(pending.version)}
                     </div>
-                    <ul style="font-size: 13px; line-height: 1.7; margin: 0; padding-left: 20px;">
-                        ${pending.changes.map(c => `<li>${escape(c)}</li>`).join('')}
-                    </ul>
+                    <div style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border-light); border-radius: 8px; padding: 8px 14px; background: var(--panel-bg);">
+                        <ul style="font-size: 13px; line-height: 1.65; margin: 0; padding-left: 18px;">
+                            ${items}
+                        </ul>
+                    </div>
                 </div>
             `;
 
-            await customAlert(html);
-            await window.electronAPI.clearPendingChangelog();
+            await new Promise((resolve) => {
+                openModal(null, null, 'custom-confirm-template', {
+                    onOpen(el, ev, modalEl) {
+                        const msgEl = modalEl.querySelector('.custom-confirm-msg');
+                        if (msgEl) {
+                            msgEl.innerHTML = html;
+                            msgEl.style.textAlign = 'left';
+                        }
+
+                        const btnYes = modalEl.querySelector('.custom-confirm-ok');
+                        const btnNo = modalEl.querySelector('.custom-confirm-no');
+                        const btnCancel = modalEl.querySelector('.custom-confirm-cancel');
+
+                        if (btnNo) btnNo.style.display = 'none';
+                        if (btnCancel) btnCancel.style.display = 'none';
+
+                        if (btnYes) {
+                            const span = btnYes.querySelector('span');
+                            if (span) {
+                                span.removeAttribute('data-i18n');
+                                span.textContent = setLang('str26');   // Accept
+                            }
+                        }
+
+                        modalEl._customResolve = () => resolve();
+                    }
+                });
+            });
         } catch (e) {
             console.warn('[changelog] show failed:', e.message);
         }
@@ -179,12 +217,10 @@
 
         if (updateBadge) {
             updateBadge.hidden = state.status !== 'available';
-            updateBadge.title = state.status === 'available' ? setLang('str411') : '';
         }
 
         if (restartBadge) {
             restartBadge.hidden = state.status !== 'restart-required';
-            restartBadge.title = state.status === 'restart-required' ? setLang('str412') : '';
         }
 
         if (checkItem) {
@@ -192,7 +228,17 @@
             checkItem.classList.toggle('has-update', state.status === 'available');
             checkItem.classList.toggle('needs-restart', state.status === 'restart-required');
             checkItem.setAttribute('aria-disabled', state.status === 'checking' ? 'true' : 'false');
+
+            if (state.status === 'available') {
+                checkItem.setAttribute('data-tooltip', setLang('str411'));
+            } else if (state.status === 'restart-required') {
+                checkItem.setAttribute('data-tooltip', setLang('str412'));
+            } else {
+                checkItem.removeAttribute('data-tooltip');
+            }
         }
+
+        Tooltip.init();
     });
 
     window.HashVerify = {
