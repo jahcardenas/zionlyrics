@@ -1008,7 +1008,14 @@ async function importBibles() {
         renderAdminBibles();
 
         const names = toImport.map(b => b.bible).join(', ');
-        customAlert(setLang('str166').replace('{n}', names));
+        const openRepo = await customConfirm(
+            setLang('str166').replace('{n}', names) +
+            '\n\n' + setLang('str414') +
+            '\n\n' + setLang('str415')
+        );
+        if (openRepo === true) {
+            openExternal('https://github.com/jahcardenas/zionlyrics/tree/main/json');
+        }
     } catch (err) {
         if (err.name !== 'AbortError') {
             customAlert(setLang('str167') + err.message);

@@ -605,10 +605,23 @@ function openAppMenu(el, ev) {
     }
 }
 
+async function confirmRestartWithProjectorsIfNeeded() {
+    if (typeof ProyController === 'undefined' || !ProyController.isProjecting?.()) {
+        return true;
+    }
+    const proceed = await customConfirm(setLang('str413'));
+    return proceed === true;
+}
+
 async function checkForUpdates(el, ev) {
     closeAllDropdowns();
 
     const current = HashVerify.state();
+
+    // Menu item should be disabled during 'checking'. Defense in depth if user somehow clicks.
+    if (current.status === 'checking') {
+        return;
+    }
 
     // If the startup check has not completed, perform it now.
     if (current.status === 'unknown' || current.status === 'offline') {
@@ -626,7 +639,9 @@ async function checkForUpdates(el, ev) {
         const restart = await customConfirm(setLang('str404'));
 
         if (restart === true) {
-            requestQuit(null, null, true);
+            if (await confirmRestartWithProjectorsIfNeeded()) {
+                requestQuit(null, null, true);
+            }
         }
 
         return;
@@ -668,7 +683,9 @@ async function checkForUpdates(el, ev) {
     const restart = await customConfirm(setLang('str410'));
 
     if (restart === true) {
-        requestQuit(null, null, true);
+        if (await confirmRestartWithProjectorsIfNeeded()) {
+            requestQuit(null, null, true);
+        }
     }
 }
 
@@ -1339,8 +1356,15 @@ async function importFontFile() {
             return;
         }
 
-        customAlert(setLang('str361'));
-        
+        const openRepo = await customConfirm(
+            setLang('str361') +
+            '\n\n' + setLang('str414') +
+            '\n\n' + setLang('str415')
+        );
+        if (openRepo === true) {
+            openExternal('https://github.com/jahcardenas/zionlyrics/tree/main/fonts');
+        }
+
         if (typeof Fonts !== 'undefined') {
             await Fonts.reconcile();
             Fonts.applyFontVariables();
@@ -1422,7 +1446,14 @@ async function importLangFile() {
             }
         }
 
-        customAlert(setLang('str367').replace('{n}', file.name));
+        const openRepo = await customConfirm(
+            setLang('str367').replace('{n}', file.name) +
+            '\n\n' + setLang('str414') +
+            '\n\n' + setLang('str415')
+        );
+        if (openRepo === true) {
+            openExternal('https://github.com/jahcardenas/zionlyrics/tree/main/lang');
+        }
 
         if (typeof Fonts !== 'undefined') {
             await Fonts.reconcile();

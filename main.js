@@ -64,8 +64,58 @@ function getUserPath(...segments) {
     return path.join(USER_DATA_DIR, ...segments);
 }
 
+function recoverAndCleanupUIUpdateTemp() {
+    let recovered = 0, cleaned = 0;
+    try {
+        const entries = fs.readdirSync(USER_DATA_DIR, { withFileTypes: true });
+        for (const entry of entries) {
+            if (!entry.isDirectory()) continue;
+            if (!entry.name.startsWith('.ui-update-')) continue;
+
+            const tempRoot = path.join(USER_DATA_DIR, entry.name);
+            const backupRoot = path.join(tempRoot, 'backup');
+
+            // Recover: if an install crashed mid-way, some files may have been
+            // renamed to backup but not yet re-installed at target. Restore them.
+            if (fs.existsSync(backupRoot)) {
+                try {
+                    (function walk(dir) {
+                        for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+                            const full = path.join(dir, e.name);
+                            const rel = path.relative(backupRoot, full);
+                            if (e.isDirectory()) { walk(full); continue; }
+                            const target = path.join(USER_DATA_DIR, rel);
+                            if (!fs.existsSync(target)) {
+                                fs.mkdirSync(path.dirname(target), { recursive: true });
+                                fs.renameSync(full, target);
+                                recovered++;
+                            }
+                        }
+                    })(backupRoot);
+                } catch (e) {
+                    console.warn(`[recover] partial failure for ${entry.name}:`, e.message);
+                }
+            }
+
+            try {
+                fs.rmSync(tempRoot, { recursive: true, force: true });
+                cleaned++;
+            } catch (e) {
+                console.warn(`[cleanup] failed to remove ${entry.name}:`, e.message);
+            }
+        }
+
+        if (recovered > 0 || cleaned > 0) {
+            console.log(`[recover/cleanup] recovered ${recovered} files, removed ${cleaned} temp dirs`);
+        }
+    } catch (e) {
+        console.warn('[recover/cleanup] failed:', e.message);
+    }
+}
+
 function seedUserDirectories() {
     fs.mkdirSync(USER_DATA_DIR, { recursive: true });
+    recoverAndCleanupUIUpdateTemp();
 
     // --- DATA dirs: copia completa si está vacío (comportamiento original) ---
     const DATA_DIRS = ['lang', 'json', 'fonts', 'media', 'sessions', 'logs'];
@@ -414,12 +464,19 @@ async function checkUIUpdatesInternal() {
 
     const diff = compareUIHashes(localHashes, manifest.hashes);
 
+    let localVersion = null;
+    try {
+        const marker = JSON.parse(fs.readFileSync(getUserPath('.ui-version'), 'utf8'));
+        localVersion = marker.version || null;
+    } catch (_) {}
+
     return {
         success: true,
         status: diff.modified.length || diff.missing.length
             ? 'modified'
             : 'verified',
         uiVersion: manifest.uiVersion || null,
+        localVersion,
         fileCount: Object.keys(manifest.hashes).length,
         modifiedFiles: diff.modified,
         missingFiles: diff.missing,
@@ -542,6 +599,22 @@ async function installUIUpdatesInternal() {
 
         // All files installed successfully.
         fs.rmSync(tempRoot, { recursive: true, force: true });
+
+        // Save pending changelog for popup on next boot (if entry exists)
+        if (manifest.changelog && manifest.uiVersion && manifest.changelog[manifest.uiVersion]) {
+            try {
+                fs.writeFileSync(
+                    getUserPath('.ui-pending-changelog'),
+                    JSON.stringify({
+                        version: manifest.uiVersion,
+                        changes: manifest.changelog[manifest.uiVersion]
+                    }, null, 2) + '\n',
+                    'utf8'
+                );
+            } catch (e) {
+                console.warn('[changelog] failed to write pending:', e.message);
+            }
+        }
 
         return {
             success: true,
@@ -1002,6 +1075,25 @@ ipcMain.handle('check-ui-updates', async () => {
             error: error.message
         };
     }
+});
+
+ipcMain.handle('get-pending-changelog', () => {
+    try {
+        const p = getUserPath('.ui-pending-changelog');
+        if (!fs.existsSync(p)) return { success: true, pending: null };
+        const data = JSON.parse(fs.readFileSync(p, 'utf8'));
+        return { success: true, pending: data };
+    } catch (e) {
+        return { success: true, pending: null };
+    }
+});
+
+ipcMain.handle('clear-pending-changelog', () => {
+    try {
+        const p = getUserPath('.ui-pending-changelog');
+        if (fs.existsSync(p)) fs.unlinkSync(p);
+    } catch (_) {}
+    return { success: true };
 });
 
 // IPC para descargar, verificar e instalar actualizaciones de interfaz

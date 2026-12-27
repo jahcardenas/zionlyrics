@@ -14,6 +14,37 @@
 
     const _listeners = new Set();
 
+    async function showPendingChangelogIfAny() {
+        try {
+            const res = await window.electronAPI.getPendingChangelog();
+            const pending = res?.pending;
+            if (!pending || !Array.isArray(pending.changes) || pending.changes.length === 0) return;
+
+            const escape = (s) => String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[c]);
+
+            const html = `
+                <div style="text-align: left; font-family: var(--font-ui); max-width: 520px;">
+                    <div style="font-size: 18px; font-weight: 600; margin-bottom: 4px;">
+                        ${escape(setLang('str416'))}
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+                        ZionLyrics ${escape(pending.version)}
+                    </div>
+                    <ul style="font-size: 13px; line-height: 1.7; margin: 0; padding-left: 20px;">
+                        ${pending.changes.map(c => `<li>${escape(c)}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            await customAlert(html);
+            await window.electronAPI.clearPendingChangelog();
+        } catch (e) {
+            console.warn('[changelog] show failed:', e.message);
+        }
+    }
+
     function emit() {
         _listeners.forEach(callback => {
             try {
@@ -55,13 +86,15 @@
 
             setState({
                 status: hasUpdates ? 'available' : 'verified',
-                localVersion: null,
+                localVersion: result.localVersion || null,
                 remoteVersion: result.uiVersion,
                 modifiedFiles: result.modifiedFiles || [],
                 missingFiles: result.missingFiles || [],
                 filesToUpdate,
                 error: null
             });
+
+            showPendingChangelogIfAny();
 
             return { ..._state };
 
@@ -142,13 +175,23 @@
     onStateChange((state) => {
         const updateBadge = document.getElementById('ui-update-badge');
         const restartBadge = document.getElementById('ui-restart-badge');
+        const checkItem = document.getElementById('check-for-updates-menu-item');
 
         if (updateBadge) {
             updateBadge.hidden = state.status !== 'available';
+            updateBadge.title = state.status === 'available' ? setLang('str411') : '';
         }
 
         if (restartBadge) {
             restartBadge.hidden = state.status !== 'restart-required';
+            restartBadge.title = state.status === 'restart-required' ? setLang('str412') : '';
+        }
+
+        if (checkItem) {
+            checkItem.classList.toggle('is-checking', state.status === 'checking');
+            checkItem.classList.toggle('has-update', state.status === 'available');
+            checkItem.classList.toggle('needs-restart', state.status === 'restart-required');
+            checkItem.setAttribute('aria-disabled', state.status === 'checking' ? 'true' : 'false');
         }
     });
 

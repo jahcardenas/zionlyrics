@@ -1,7 +1,7 @@
 {
   "uiVersion": "3.0.7",
   "bundleVersion": "3.0.7",
-  "generatedAt": "2026-12-27T00:46:42.301Z",
+  "generatedAt": "2026-12-27T03:11:11.890Z",
   "fileCount": 117,
   "hashes": {
     "css/add-chorus-card.css": "sha256:5e9fe4cb722bfa317ac7a6d90c2ba048c3fb6b48991bcd85ce43b4bec3e424f0",
@@ -30,13 +30,13 @@
     "css/shadow-picker.css": "sha256:a26f273255b6e58377d2dad54cb9744108af814bc609d251e9ccba7584ca24d3",
     "css/splash.css": "sha256:98221485e18547e775accaaaa660c6fc9d800c26e8bf61cf761d0616c26a577b",
     "css/stage-editor.css": "sha256:330bf768ac7e3e3d33bd018062000da1aa60b9cf09a7c546fd6da2d6b0807db5",
-    "css/submenu.css": "sha256:f8eb696edb02cc7ac29859db46a75abd23727103b1f66f4c6871b715e3fb121e",
+    "css/submenu.css": "sha256:591d4a5bc1da553dc41e91709f11222e248cbfd95007c3c3462a3b37626c75eb",
     "css/tooltip.css": "sha256:f1b67eec24b8102f80883f0197afdf9ed1c031fb0327d5f1acd24cf72ccf4c93",
     "css/visor.css": "sha256:26670e6dcb89c0ebe93c165d1ac14eb5c2dc8f665e1fab127ed08bcd162bc2a0",
     "css/wordy.css": "sha256:ff3fc9fa9f300697ad590d2ec2d3f0f5f99ed1de36b63865aa132c982d97264f",
     "js/anim.js": "sha256:1e3ef97e5391e8113bd571a05c0a385366f94adea7e024ce6a209bbafd37ec15",
     "js/bible-catalog.js": "sha256:4767bdd8169ce1bd5e100f1810325b58256e7393d95beca3fcd3f264c1544fa2",
-    "js/bible.js": "sha256:3fca1d3a4880aba077450f0e03abaa98809858c8aa9370b1d7e965a30ddfba98",
+    "js/bible.js": "sha256:4aa44ea0ad93532ca8a3ad35a9568c5f90413b3c26fd18d6939d10210cf0cf79",
     "js/caret.js": "sha256:7810d96686c5e4999316a6b56ae218c268e7b894ba1da928474effdc1fa2555f",
     "js/chorus-editor.js": "sha256:83976aebd9786136fd84837016ba628e0e540d82a8c72ff4882130244643d180",
     "js/chorus.js": "sha256:4d3625af2961e1e1a7a49f6c9db0abda402f34858a0f1a90bec5b08718b6df2e",
@@ -68,7 +68,7 @@
     "js/submenu.js": "sha256:bc8211920b8ea580da20d2c929e23a561ebd127091e9e18cafc106ac39001197",
     "js/thumb.js": "sha256:80e99f2d5f3144c305c2f249195b8800dfc2895ea8cfcdd0e156c1691e739bb2",
     "js/tiptap.js": "sha256:c5b6d4fb3a602e41dfe8b0efccc33747b0fbe7a5a81d10ec5f2fb85777e7b8ee",
-    "js/utils.js": "sha256:aba95751e89282de7fb3d0891aa9536c2e90f6b80fa770589a19860ae87b51b6",
+    "js/utils.js": "sha256:6cdaf97c216112cce5ed532e5f72ed683c0d0d63d28d3152fcf30b62685b1099",
     "js/visor-panel-fit.js": "sha256:d5d541d6c45d078514e4370b858a89061c2d3cecce70828543145d253a1de02a",
     "js/visor.js": "sha256:8f45ccfd914f7b7f1b4088fa0372b366f7a1717dc0d9963c4e3681e2b1a40b55",
     "js/wordy.js": "sha256:711b6aab73d450da9a85bb45c7f4717f3a681b5878d73d3125ec4d3167724e4d",
@@ -78,8 +78,8 @@
     "lang/bn.json": "sha256:cb8086756ab89dee2f2cec6f14ce93af7a412e37231051b3606a9370076edc47",
     "lang/de.json": "sha256:3093e0fac6576af006042e41cd1f3128a3f8bd89f5576f12dbd06d383367e11a",
     "lang/el.json": "sha256:c8f1f26fff09fc4e9cdb0fdb932caaf0f4fbfdbed90f31162f6d78d2989dd602",
-    "lang/en.json": "sha256:e4c5a4c1f0c65b9274c7dc986c43a83d711eaa69c31084aa3755878c71649a4e",
-    "lang/es.json": "sha256:43659a89e67df8b5dfd2aaf038ef3cdbb49c3ce109f309201b74237cc800ab11",
+    "lang/en.json": "sha256:5831f7ba40b3e42b4a22165344f27b6e7296a962247927ade4dc64657f0d60e5",
+    "lang/es.json": "sha256:c2664a135a028c0952166387ec91f4195905823864f91d55f9f596100e6ca30f",
     "lang/fa.json": "sha256:10105b8371eb1d63cf54fbb23037f58fe7d5d021a754445ad01cca1b816416ab",
     "lang/fr.json": "sha256:700da48b545cb588da2537fd7c35fc3d348c225ae8270f9c5ee784e4f2e03a3f",
     "lang/ha.json": "sha256:fa92775e2b0c17c6dd7895570cf167ff4a7a08ec288eb6f2512990ef54763016",
@@ -121,5 +121,16 @@
     "templates/ui-menu.html": "sha256:2b1526d8ada82ec7d8df2a946597e4454768eddad232a959e81a6573519a9705",
     "templates/verse-add.html": "sha256:74aa86b05697eda9c13e41f226c135ff93e1dcb2d9be3eb135d53903147c5442",
     "templates/visor.html": "sha256:5859bcf3ac93382aef60d995e3e245dcfee2c2ce54a65d75c44f5e388b87960c"
+  },
+  "changelog": {
+    "3.0.8": [
+      "Los idiomas incluidos en la aplicación ahora se actualizan automáticamente al instalar una nueva versión",
+      "Al importar un idioma, biblia o fuente manualmente, la app te sugiere subirlo al repositorio para no perderlo",
+      "Se muestra un aviso si hay proyectores abiertos antes de reiniciar tras una actualización",
+      "Al reiniciar después de actualizar, verás un resumen con las novedades de la versión",
+      "La opción «Checar actualizaciones» se desactiva mientras se verifica, evitando clics accidentales",
+      "El ícono de actualización del menú cambia de color cuando hay una actualización disponible o requiere reiniciar",
+      "Se limpian automáticamente los archivos temporales de actualizaciones fallidas"
+    ]
   }
 }

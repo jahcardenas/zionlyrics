@@ -1,0 +1,11 @@
+{
+    "3.0.8": [
+        "Los idiomas incluidos en la aplicación ahora se actualizan automáticamente al instalar una nueva versión",
+        "Al importar un idioma, biblia o fuente manualmente, la app te sugiere subirlo al repositorio para no perderlo",
+        "Se muestra un aviso si hay proyectores abiertos antes de reiniciar tras una actualización",
+        "Al reiniciar después de actualizar, verás un resumen con las novedades de la versión",
+        "La opción «Checar actualizaciones» se desactiva mientras se verifica, evitando clics accidentales",
+        "El ícono de actualización del menú cambia de color cuando hay una actualización disponible o requiere reiniciar",
+        "Se limpian automáticamente los archivos temporales de actualizaciones fallidas"
+    ]
+}

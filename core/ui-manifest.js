@@ -83,6 +83,16 @@ function main() {
         hashes
     };
 
+    // Changelog opcional (si existe changelog.json en la raíz)
+    const changelogPath = path.join(ROOT, 'changelog.json');
+    if (fs.existsSync(changelogPath)) {
+        try {
+            manifest.changelog = JSON.parse(fs.readFileSync(changelogPath, 'utf8'));
+        } catch (e) {
+            console.warn('changelog.json invalid:', e.message);
+        }
+    }
+
     fs.writeFileSync(OUTPUT, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
     console.log(`✔ ui-manifest.json generado: ${files.length} archivos`);
     console.log(`  Versión: ${manifest.uiVersion}`);

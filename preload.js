@@ -30,6 +30,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     // Actualizaciones de interfaz
     checkUIUpdates: () => ipcRenderer.invoke('check-ui-updates'),
     installUIUpdates: () => ipcRenderer.invoke('install-ui-updates'),
+    getPendingChangelog: () => ipcRenderer.invoke('get-pending-changelog'),
+    clearPendingChangelog: () => ipcRenderer.invoke('clear-pending-changelog'),
 
     // Displays y proyectores
     getDisplays:            ()          => ipcRenderer.invoke('get-displays'),

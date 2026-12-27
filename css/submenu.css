@@ -102,6 +102,7 @@
 }
 
 
+
 /* ==========================================================
    BADGES DE ACTUALIZACION
    ========================================================== */
@@ -120,4 +121,18 @@
 
 .ui-restart-badge {
     background: #3988d6;
+}
+
+#check-for-updates-menu-item.is-checking {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: wait;
+}
+
+#check-for-updates-menu-item.has-update > svg:first-child {
+    color: #16a34a;
+}
+
+#check-for-updates-menu-item.needs-restart > svg:first-child {
+    color: #3988d6;
 }
