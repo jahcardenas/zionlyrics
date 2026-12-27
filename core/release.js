@@ -160,10 +160,10 @@ async function main() {
         'Stage package.json, package-lock.json, ui-manifest.json');
 
     // 10. Commit
-    run(`git commit -m "chore: release ${NEXT_VERSION}"`, `Commit release ${NEXT_VERSION}`);
+    run(`git commit -m "ZionLyrics Release ${NEXT_VERSION}"`, `Commit release ${NEXT_VERSION}`);
 
     // 11. Tag anotado (--follow-tags solo pushea anotados)
-    run(`git tag -a ${TAG} -m "Release ${NEXT_VERSION}"`, `Tag ${TAG} (anotado)`);
+    run(`git tag -a ${TAG} -m "ZionLyrics Release ${NEXT_VERSION}"`, `Tag ${TAG} (anotado)`);
 
     // ---------- Éxito ----------
     console.log(`\n✅ Release ${NEXT_VERSION} listo localmente.\n`);
