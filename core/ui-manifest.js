@@ -16,7 +16,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
-const DIRS = ['js', 'css', 'templates'];
+const DIRS = ['js', 'css', 'templates', 'lang'];
 const OUTPUT = path.join(ROOT, 'ui-manifest.json');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 

@@ -618,14 +618,12 @@ async function checkForUpdates(el, ev) {
     const status = HashVerify.state();
 
     if (status.status === 'installing') {
-        await customAlert('La actualización de ZionLyrics está en proceso.');
+        await customAlert(setLang('str403'));
         return;
     }
 
     if (status.status === 'restart-required') {
-        const restart = await customConfirm(
-            'La actualización ya está instalada. Es necesario reiniciar ZionLyrics para aplicar los cambios. ¿Deseas reiniciar ahora?'
-        );
+        const restart = await customConfirm(setLang('str404'));
 
         if (restart === true) {
             requestQuit(null, null, true);
@@ -635,19 +633,18 @@ async function checkForUpdates(el, ev) {
     }
 
     if (status.status === 'offline') {
-        await customAlert(
-            `No fue posible comprobar las actualizaciones.\n\n${status.error || ''}`
-        );
+        const errLine = status.error ? `\n\n${status.error}` : '';
+        await customAlert(setLang('str405') + errLine);
         return;
     }
 
     if (status.status === 'verified') {
-        await customAlert('ZionLyrics ya está actualizado.');
+        await customAlert(setLang('str406'));
         return;
     }
 
     if (status.status !== 'available') {
-        await customAlert('No fue posible determinar el estado de las actualizaciones.');
+        await customAlert(setLang('str407'));
         return;
     }
 
@@ -655,7 +652,7 @@ async function checkForUpdates(el, ev) {
         status.modifiedFiles.length + status.missingFiles.length;
 
     const confirmUpdate = await customConfirm(
-        `Hay ${fileCount} archivo(s) de interfaz disponibles para actualizar. ¿Deseas descargarlos e instalarlos ahora?`
+        setLang('str408').replace('{n}', fileCount)
     );
 
     if (confirmUpdate !== true) return;
@@ -663,15 +660,12 @@ async function checkForUpdates(el, ev) {
     const result = await HashVerify.install();
 
     if (!result.success) {
-        await customAlert(
-            `No se pudo completar la actualización. Los archivos anteriores se conservaron.\n\n${result.error || ''}`
-        );
+        const errLine = result.error ? `\n\n${result.error}` : '';
+        await customAlert(setLang('str409') + errLine);
         return;
     }
 
-    const restart = await customConfirm(
-        'La actualización se instaló correctamente. Es necesario reiniciar ZionLyrics para aplicar los cambios. ¿Deseas reiniciar ahora?'
-    );
+    const restart = await customConfirm(setLang('str410'));
 
     if (restart === true) {
         requestQuit(null, null, true);

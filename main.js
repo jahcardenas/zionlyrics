@@ -42,7 +42,7 @@ const MIME_MAP = {
 
 const ALLOWED_REMOTE_PREFIX = 'https://raw.githubusercontent.com/jahcardenas/zionlyrics/';
 const UI_MANIFEST_URL = 'https://raw.githubusercontent.com/jahcardenas/zionlyrics/main/ui-manifest.json';
-const UI_DIRS = new Set(['css', 'js', 'templates']);
+const UI_DIRS = new Set(['css', 'js', 'templates', 'lang']);
 const IGNORED_UI_FILES = new Set([
     'tiptap.editor.bundle.js',
     'tiptap.editor.bundle.js.map'
@@ -85,7 +85,29 @@ function seedUserDirectories() {
 
 function seedUIAssets() {
     const UI_DIRS = ['css', 'js', 'templates'];
-    const forceOverwrite = !app.isPackaged;   // dev: siempre · prod: solo si falta
+    const VERSION_FILE = getUserPath('.ui-version');
+    const currentVersion = packageJson.version || '0.0.0';
+
+    // forceOverwrite:
+    //  - dev: siempre
+    //  - prod: solo si el marker de versión difiere (instalador nuevo) o no existe
+    let forceOverwrite = !app.isPackaged;
+
+    if (app.isPackaged) {
+        try {
+            const raw = fs.readFileSync(VERSION_FILE, 'utf8');
+            const parsed = JSON.parse(raw);
+            const markerVersion = parsed.version || null;
+            if (markerVersion !== currentVersion) {
+                forceOverwrite = true;
+                console.log(`[seedUI] bundle version changed (${markerVersion || 'none'} → ${currentVersion}) — force overwrite`);
+            }
+        } catch (_) {
+            // Marker no existe o corrupto → forzar (instalación nueva o upgrade)
+            forceOverwrite = true;
+        }
+    }
+
     let totalCopied = 0;
 
     for (const dirName of UI_DIRS) {
@@ -124,8 +146,24 @@ function seedUIAssets() {
         }
     }
 
+    // Escribir el marker con la versión del bundle actual.
+    // El updater NO toca este archivo → si después del update por git reiniciás
+    // con el mismo bundle, marker === currentVersion → skip → respeta el update.
+    try {
+        fs.writeFileSync(
+            VERSION_FILE,
+            JSON.stringify({
+                version: currentVersion,
+                seededAt: new Date().toISOString()
+            }, null, 2) + '\n',
+            'utf8'
+        );
+    } catch (e) {
+        console.warn(`[seedUI] failed to write .ui-version:`, e.message);
+    }
+
     if (totalCopied > 0) {
-        console.log(`[seedUI] copied ${totalCopied} UI files to userData${forceOverwrite ? ' (dev, overwrite)' : ''}`);
+        console.log(`[seedUI] copied ${totalCopied} UI files to userData${forceOverwrite ? ' (overwrite)' : ' (skip-if-exists)'}`);
     }
 }
 
@@ -183,7 +221,7 @@ function validateUIRelativePath(relPath) {
     if (typeof relPath !== 'string') return false;
 
     // Only one file level inside css/, js/ or templates/.
-    const match = /^(css|js|templates)\/([^/\\]+)$/.exec(relPath);
+    const match = /^(css|js|templates|lang)\/([^/\\]+)$/.exec(relPath);
     if (!match) return false;
 
     const fileName = match[2];
@@ -348,6 +386,11 @@ function compareUIHashes(localHashes, remoteHashes) {
 
     for (const [relPath, remoteHash] of Object.entries(remoteHashes)) {
         if (!localHashes[relPath]) {
+            // lang/*: si el usuario no tiene ese idioma instalado, no cuenta como "missing".
+            // Cada usuario tiene solo los que descargó (más es/en del bundle).
+            // Sin este skip, cualquier usuario con solo es/en vería 32 "missing"
+            // y el prompt le ofrecería instalar 32 idiomas que nunca pidió.
+            if (relPath.startsWith('lang/')) continue;
             missing.push(relPath);
         } else if (localHashes[relPath] !== remoteHash) {
             modified.push(relPath);
@@ -976,35 +1019,6 @@ ipcMain.handle('install-ui-updates', async () => {
     }
 });
 
-// IPC para leer los archivos de la carpeta json/
-ipcMain.handle('load-bibles', () => {
-    const jsonDir = getUserPath('json');
-
-    if (!fs.existsSync(jsonDir)) {
-        return [];
-    }
-
-    const files = fs.readdirSync(jsonDir)
-        .filter(fileName => path.extname(fileName).toLowerCase() === '.json');
-
-    return files.map(fileName => {
-        try {
-            const filePath = path.join(jsonDir, fileName);
-            const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-
-            return {
-                fileName,
-                data
-            };
-        } catch (error) {
-            return {
-                fileName,
-                data: null
-            };
-        }
-    });
-});
-
 // IPC para leer solo las cabeceras (metadata) de las biblias, sin cargar los libros
 ipcMain.handle('load-json-headers', () => {
     const jsonDir = getUserPath('json');
@@ -1043,68 +1057,6 @@ ipcMain.handle('load-json-headers', () => {
     return headers;
 });
 
-// IPC para guardar archivos JSON generales (coros, biblias, config)
-ipcMain.handle('save-json-file', async (event, { fileName, dir, data }) => {
-    try {
-        const safeFilename = path.basename(fileName);
-        let targetDir = USER_DATA_DIR;
-        
-        if (dir) {
-            const safeDir = path.basename(dir);
-            targetDir = getUserPath(safeDir);
-            if (!fs.existsSync(targetDir)) {
-                fs.mkdirSync(targetDir, { recursive: true });
-            }
-        }
-        
-        const filePath = path.join(targetDir, safeFilename);
-        fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
-        
-        return { success: true, file: dir ? `${dir}/${safeFilename}` : safeFilename };
-    } catch (error) {
-        console.error('Failed saving JSON file: ' + `${dir}/${safeFilename}`, error);
-        return { success: false, error: error.message };
-    }
-});
-
-// IPC para guardar archivos binarios o multimedia (imágenes/videos)
-ipcMain.handle('save-media-file', async (event, { fileName, dir, bufferData }) => {
-    try {
-        const safeFilename = path.basename(fileName);
-        const safeDir = path.basename(dir);
-        const targetDir = getUserPath(safeDir);
-        
-        if (!fs.existsSync(targetDir)) {
-            fs.mkdirSync(targetDir, { recursive: true });
-        }
-        
-        const filePath = path.join(targetDir, safeFilename);
-        fs.writeFileSync(filePath, Buffer.from(bufferData));
-        
-        return { success: true, file: `${safeDir}/${safeFilename}` };
-    } catch (error) {
-        console.error('Failed saving media fle: ' + `${safeDir}/${safeFilename}`, error);
-        return { success: false, error: error.message };
-    }
-});
-
-// IPC para borrar archivos multimedia (reemplaza a delete.php)
-ipcMain.handle('delete-media-file', async (event, { fileName, dir }) => {
-    try {
-        const safeFilename = path.basename(fileName);
-        const safeDir = path.basename(dir);
-        const filePath = getUserPath(safeDir, safeFilename);
-        
-        if (fs.existsSync(filePath)) {
-            fs.unlinkSync(filePath);
-        }
-        return { success: true };
-    } catch (error) {
-        console.error('Faile deleting media file: ' + `${safeDir}/${safeFilename}`, error);
-        return { success: false, error: error.message };
-    }
-});
-
 // Abrir diálogo de archivos nativo (devuelve paths absolutos)
 ipcMain.handle('open-file-dialog', async (event, opts) => {
     try {
@@ -1128,29 +1080,6 @@ ipcMain.handle('file-exists', async (event, absPath) => {
         return fs.existsSync(absPath);
     } catch (_) {
         return false;
-    }
-});
-
-// IPC para leer archivos JSON generales (reemplaza la lectura por HTTP de config.json)
-ipcMain.handle('load-json-file', async (event, { fileName, dir }) => {
-    try {
-        const safeFilename = path.basename(fileName);
-        let targetDir = USER_DATA_DIR;
-        
-        if (dir) {
-            targetDir = path.join(__dirname, path.basename(dir));
-        }
-        
-        const filePath = path.join(targetDir, safeFilename);
-        if (!fs.existsSync(filePath)) {
-            return null;
-        }
-        
-        const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-        return data;
-    } catch (error) {
-        console.error('Failed reading JSON file: ' + `${targetDir}/${safeFilename}`, error);
-        return null;
     }
 });
 

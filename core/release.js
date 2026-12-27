@@ -27,14 +27,36 @@ const LOCK_PATH = path.join(ROOT, 'package-lock.json');
 const MANIFEST_PATH = path.join(ROOT, 'ui-manifest.json');
 const MANIFEST_GENERATOR = path.join(ROOT, 'core', 'ui-manifest.js');
 
-// ---------- Leer versión actual ----------
+// ---------- Leer versión actual (max entre package.json y último tag) ----------
 const pkg = JSON.parse(fs.readFileSync(PKG_PATH, 'utf8'));
-const versionMatch = pkg.version.match(/^(\d+)\.(\d+)\.(\d+)$/);
-if (!versionMatch) {
+
+function parseVer(v) {
+    const m = String(v || '').match(/^(\d+)\.(\d+)\.(\d+)$/);
+    return m ? { major: +m[1], minor: +m[2], patch: +m[3] } : null;
+}
+function cmpVer(a, b) {
+    return (a.major - b.major) || (a.minor - b.minor) || (a.patch - b.patch);
+}
+
+const pkgVer = parseVer(pkg.version);
+if (!pkgVer) {
     console.error(`Versión inválida en package.json: "${pkg.version}" (esperado X.Y.Z)`);
     process.exit(1);
 }
-const [major, minor, patch] = versionMatch.slice(1).map(Number);
+
+let latestTagVer = null;
+try {
+    const tag = execSync('git describe --tags --abbrev=0 --match "[0-9]*.[0-9]*.[0-9]*"',
+        { cwd: ROOT, encoding: 'utf8', stdio: ['pipe','pipe','ignore'] }).trim();
+    latestTagVer = parseVer(tag);
+} catch (_) {}
+
+const base = (latestTagVer && cmpVer(latestTagVer, pkgVer) > 0) ? latestTagVer : pkgVer;
+if (latestTagVer && cmpVer(latestTagVer, pkgVer) > 0) {
+    console.log(`⚠️  package.json (${pkg.version}) < último tag (${latestTagVer.major}.${latestTagVer.minor}.${latestTagVer.patch}).`);
+    console.log(`   Uso el tag como base: ${latestTagVer.major}.${latestTagVer.minor}.${latestTagVer.patch} → next`);
+}
+const [major, minor, patch] = [base.major, base.minor, base.patch];
 
 const bumpArg = (process.argv[2] || 'patch').toLowerCase();
 const NEXT_VERSION = {
