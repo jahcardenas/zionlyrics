@@ -180,34 +180,7 @@
       "target": [
         "AppImage",
         "deb",
-        "rpm",
-        "snap",
-        "flatpak"
-      ]
-    },
-    "snap": {
-      "confinement": "strict",
-      "grade": "stable",
-      "plugs": [
-        "default",
-        "network",
-        "home",
-        "opengl",
-        "desktop",
-        "desktop-legacy",
-        "x11",
-        "wayland"
-      ]
-    },
-    "flatpak": {
-      "finishArgs": [
-        "--share=network",
-        "--share=ipc",
-        "--socket=x11",
-        "--socket=wayland",
-        "--socket=pulseaudio",
-        "--device=dri",
-        "--filesystem=home"
+        "rpm"
       ]
     }
   }

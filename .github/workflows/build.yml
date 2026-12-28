@@ -42,9 +42,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
-            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
-            libgbm1 rpm flatpak flatpak-builder \
+            libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \ 
+            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \ 
+            libgbm1 rpm \ 
             libasound2t64 || sudo apt-get install -y libasound2
 
       - name: Install dependencies
@@ -112,6 +112,4 @@ jobs:
             dist/*.AppImage
             dist/*.deb
             dist/*.rpm
-            dist/*.snap
-            dist/*.flatpak
           if-no-files-found: ignore
