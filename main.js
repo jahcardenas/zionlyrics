@@ -1440,6 +1440,8 @@ ipcMain.handle('save-config', (event, data, options) => writeJsonFile(CONFIG_FIL
 ipcMain.handle('load-themes', () => readJsonFile(THEMES_FILE, THEMES_BAK, Array.isArray));
 ipcMain.handle('save-themes', (event, data) => writeJsonFile(THEMES_FILE, THEMES_BAK, data, Array.isArray));
 
+app.commandLine.appendSwitch('allow-file-access-from-files');
+
 app.whenReady().then(() => {
     registerFileProtocolHandler();
     seedUserDirectories();
